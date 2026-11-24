@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All site forms submit through `submitLead` in `src/lib/leads.ts`; change delivery (e.g. Telegram) there only, so every form stays consistent.
+- Clinic contacts, legal line and the price list live in `src/lib/clinic.ts`; components read from it instead of hardcoding copy.
+- Landing sections are anchors on `/` (#services, #about, #contacts) because the brief is a single landing page; header/footer wrap pages via `SiteShell`.
