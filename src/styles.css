@@ -9,22 +9,16 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AESTHETICA — strict monochrome editorial system.
- * Palette: #FFFFFF, #000000, #F4F4F4, #E5E5E5, #1A1A1A (all expressed in oklch).
+ * AESTHETICA — tactile industrial minimalism ("medical hardware UI").
+ * Monochrome only: canvas #F5F5F7, obsidian modules #161618, graphite #242426,
+ * recessed slots #1E1E20, luminous white #FFFFFF controls.
+ * Surfaces: `module` (dark card), `slot` (recessed well), `lumen` (backlit control), `led`.
  */
 
 @theme inline {
-  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-display: "Manrope", "Helvetica Neue", Arial, sans-serif;
   --font-sans: "Manrope", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --radius-4xl: 0px;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -46,10 +40,18 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
-  --color-ink: var(--ink);
-  --color-ink-foreground: var(--ink-foreground);
-  --color-ink-muted: var(--ink-muted);
-  --color-ink-border: var(--ink-border);
+
+  --color-canvas: var(--canvas);
+  --color-void: var(--void);
+  --color-obsidian: var(--obsidian);
+  --color-graphite: var(--graphite);
+  --color-slot: var(--slot);
+  --color-steel: var(--steel);
+  --color-lumen: var(--lumen);
+  --color-lumen-foreground: var(--lumen-foreground);
+  --color-hairline: var(--hairline);
+  --color-ink: var(--void);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -68,54 +70,67 @@
 }
 
 :root {
-  --radius: 0px;
-  --white: oklch(1 0 0);
-  --black: oklch(0 0 0);
-  --gray-50: oklch(0.9665 0 0); /* #F4F4F4 */
-  --gray-100: oklch(0.9219 0 0); /* #E5E5E5 */
-  --gray-900: oklch(0.2178 0 0); /* #1A1A1A */
+  --radius: 1rem;
 
-  --background: var(--white);
-  --foreground: var(--black);
-  --card: var(--white);
-  --card-foreground: var(--black);
-  --popover: var(--white);
-  --popover-foreground: var(--black);
-  --primary: var(--black);
-  --primary-foreground: var(--white);
-  --secondary: var(--gray-50);
-  --secondary-foreground: var(--black);
-  --muted: var(--gray-50);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: var(--gray-100);
-  --accent-foreground: var(--black);
-  --destructive: oklch(0.5 0.19 27);
-  --destructive-foreground: var(--white);
-  --border: var(--gray-100);
-  --input: var(--black);
-  --ring: var(--black);
+  /* Raw palette */
+  --canvas: oklch(0.9702 0.0015 286); /* #F5F5F7 */
+  --void: oklch(0.1338 0.002 286); /* deep black sections */
+  --obsidian: oklch(0.1957 0.0027 286); /* #161618 */
+  --graphite: oklch(0.2603 0.0029 286); /* #242426 */
+  --slot: oklch(0.2328 0.003 286); /* #1E1E20 */
+  --steel: oklch(0.6503 0.0063 286); /* #8E8E93 */
+  --lumen: oklch(1 0 0); /* #FFFFFF */
+  --lumen-foreground: oklch(0.1776 0 0); /* #111111 */
+  --hairline: color-mix(in oklab, var(--lumen) 8%, transparent);
 
-  /* Inverted (black) surfaces */
-  --ink: var(--black);
-  --ink-foreground: var(--white);
-  --ink-muted: oklch(0.68 0 0);
-  --ink-border: var(--gray-900);
+  /* Semantic */
+  --background: var(--canvas);
+  --foreground: var(--lumen-foreground);
+  --card: var(--obsidian);
+  --card-foreground: var(--lumen);
+  --popover: var(--obsidian);
+  --popover-foreground: var(--lumen);
+  --primary: var(--lumen-foreground);
+  --primary-foreground: var(--lumen);
+  --secondary: var(--graphite);
+  --secondary-foreground: var(--lumen);
+  --muted: oklch(0.93 0.002 286);
+  --muted-foreground: oklch(0.5 0.006 286);
+  --accent: var(--graphite);
+  --accent-foreground: var(--lumen);
+  --destructive: oklch(0.72 0.16 25);
+  --destructive-foreground: var(--lumen);
+  --border: oklch(0.89 0.003 286);
+  --input: var(--slot);
+  --ring: var(--steel);
 
-  --chart-1: var(--black);
-  --chart-2: var(--gray-900);
-  --chart-3: oklch(0.45 0 0);
-  --chart-4: oklch(0.7 0 0);
-  --chart-5: var(--gray-100);
-  --sidebar: var(--gray-50);
-  --sidebar-foreground: var(--black);
-  --sidebar-primary: var(--black);
-  --sidebar-primary-foreground: var(--white);
-  --sidebar-accent: var(--gray-100);
-  --sidebar-accent-foreground: var(--black);
-  --sidebar-border: var(--gray-100);
-  --sidebar-ring: var(--black);
+  --chart-1: var(--lumen);
+  --chart-2: var(--steel);
+  --chart-3: var(--graphite);
+  --chart-4: var(--slot);
+  --chart-5: var(--obsidian);
+  --sidebar: var(--obsidian);
+  --sidebar-foreground: var(--lumen);
+  --sidebar-primary: var(--lumen);
+  --sidebar-primary-foreground: var(--lumen-foreground);
+  --sidebar-accent: var(--graphite);
+  --sidebar-accent-foreground: var(--lumen);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--steel);
 
-  --shadow-float: 0 18px 40px -12px color-mix(in oklab, var(--black) 45%, transparent);
+  /* Lighting */
+  --shadow-module:
+    inset 0 1px 0 color-mix(in oklab, var(--lumen) 12%, transparent),
+    0 20px 40px color-mix(in oklab, var(--lumen-foreground) 12%, transparent);
+  --shadow-slot:
+    inset 0 2px 6px color-mix(in oklab, oklch(0 0 0) 55%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--lumen) 5%, transparent);
+  --glow:
+    0 0 24px color-mix(in oklab, var(--lumen) 45%, transparent),
+    0 0 8px color-mix(in oklab, var(--lumen) 80%, transparent);
+  --glow-strong:
+    0 0 36px color-mix(in oklab, var(--lumen) 60%, transparent),
+    0 0 10px color-mix(in oklab, var(--lumen) 90%, transparent);
 }
 
 @layer base {
@@ -124,7 +139,7 @@
   }
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 6.5rem;
   }
   body {
     background-color: var(--color-background);
@@ -134,15 +149,15 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--black);
-    color: var(--white);
+    background: var(--lumen-foreground);
+    color: var(--lumen);
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
@@ -150,55 +165,138 @@
   }
 }
 
-/* Oversized editorial display type */
+@keyframes led-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Large neo-grotesque headings */
 @utility display {
   font-family: var(--font-display);
   font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+/* Monospace technical micro-label, e.g. "01 / 03 — ПРАЙС-ЛИСТ" */
+@utility micro {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
   text-transform: uppercase;
-  line-height: 0.88;
+  letter-spacing: 0.14em;
+}
+
+/* Monospace numerals: prices, durations, hours, counters */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
 
-/* Small uppercase label, e.g. section index "01 — Услуги" */
-@utility eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
+/* Matte obsidian hardware card. Override the fill via --module-bg. */
+@utility module {
+  background-color: var(--module-bg, var(--obsidian));
+  color: var(--lumen);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-module);
 }
 
-/* Underlined, borderless form field */
+/* Recessed dark well for inactive controls and inputs */
+@utility slot {
+  background-color: var(--slot);
+  box-shadow: var(--shadow-slot);
+}
+
+/* Backlit white hardware switch */
+@utility lumen {
+  background-color: var(--lumen);
+  color: var(--lumen-foreground);
+  box-shadow: var(--glow);
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.15s ease;
+  &:hover {
+    box-shadow: var(--glow-strong);
+  }
+}
+
+/* Tiny glowing status indicator */
+@utility led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background-color: var(--lumen);
+  box-shadow:
+    0 0 8px var(--lumen),
+    0 0 2px var(--lumen);
+  animation: led-breathe 2.8s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Speaker-grille dot texture */
+@utility grille {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--lumen) 18%, transparent) 1.2px,
+    transparent 1.7px
+  );
+  background-size: 12px 12px;
+  mask-image: radial-gradient(circle at 70% 30%, black 15%, transparent 70%);
+}
+
+/* Recessed input field (always on dark modules) */
 @utility field {
   display: block;
   width: 100%;
   height: 3.5rem;
-  padding: 0 1rem;
-  background: var(--white);
-  border: 1px solid var(--black);
+  padding: 0 1.125rem;
+  border-radius: 1rem;
+  background-color: var(--slot);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-slot);
   font-size: 1rem;
-  color: var(--black);
+  color: var(--lumen);
   outline: none;
-  transition: box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   &::placeholder {
-    color: var(--muted-foreground);
+    color: var(--steel);
   }
   &:focus {
-    box-shadow: inset 0 0 0 1px var(--black);
+    border-color: color-mix(in oklab, var(--lumen) 35%, transparent);
+    box-shadow:
+      var(--shadow-slot),
+      0 0 0 3px color-mix(in oklab, var(--lumen) 10%, transparent);
   }
   &[aria-invalid="true"] {
     border-color: var(--destructive);
-    box-shadow: inset 0 0 0 1px var(--destructive);
+  }
+  & option {
+    background-color: var(--obsidian);
+    color: var(--lumen);
   }
 }
 
 /* Scroll-reveal: hidden until the observer adds .is-visible */
 @utility reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(24px);
   transition:
     opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
   &.is-visible {
     opacity: 1;
     transform: none;
@@ -210,10 +308,7 @@
   }
 }
 
+/* Dark grayscale map */
 @utility map-mono {
-  filter: grayscale(1) contrast(1.15) brightness(1.02);
-}
-
-@utility shadow-float {
-  box-shadow: var(--shadow-float);
+  filter: grayscale(1) invert(0.92) contrast(0.9) brightness(0.95);
 }

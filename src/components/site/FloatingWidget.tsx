@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useBooking } from "./booking-context";
 
 const itemClass =
-  "flex h-12 items-center gap-3 border border-foreground bg-background px-5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground transition-colors hover:bg-muted";
+  "module flex h-12 cursor-pointer items-center gap-3 rounded-2xl px-5 text-sm font-semibold transition-colors hover:[--module-bg:var(--graphite)]";
 
 export function FloatingWidget() {
   const [open, setOpen] = useState(false);
@@ -31,7 +31,7 @@ export function FloatingWidget() {
         <button
           type="button"
           tabIndex={open ? 0 : -1}
-          className={cn(itemClass, "cursor-pointer")}
+          className={itemClass}
           onClick={() => {
             setOpen(false);
             openBooking();
@@ -45,8 +45,9 @@ export function FloatingWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Закрыть меню связи" : "Связаться с клиникой"}
         aria-expanded={open}
-        className="shadow-float flex h-16 w-16 cursor-pointer items-center justify-center bg-primary text-primary-foreground transition-transform duration-300 hover:scale-105"
+        className="module relative flex h-16 w-16 cursor-pointer items-center justify-center rounded-[22px] transition-transform duration-300 hover:scale-105"
       >
+        <span className="led absolute right-3 top-3" />
         {open ? <X className="h-6 w-6" /> : <MessagesSquare className="h-6 w-6" />}
       </button>
     </div>

@@ -40,48 +40,55 @@ export function CallbackForm() {
   }
 
   return (
-    <div className="border border-foreground bg-background p-6 md:p-10">
+    <div className="module rounded-[32px] p-6 md:p-10">
       {done ? (
         <SuccessState onReset={reset} />
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-6">
-          <div>
-            <p className="eyebrow text-muted-foreground">Обратная связь</p>
-            <h3 className="display mt-3 text-4xl md:text-5xl">Перезвоним вам</h3>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="micro flex items-center gap-2 text-steel">
+                <span className="led" /> Обратная связь
+              </p>
+              <h3 className="display mt-4 text-4xl md:text-5xl">Перезвоним вам</h3>
+            </div>
+            <span className="num hidden text-xs text-steel sm:block">CB—03</span>
           </div>
 
-          <div className="space-y-2">
-            <label htmlFor="cb-name" className="eyebrow">Имя</label>
-            <input
-              id="cb-name"
-              className="field"
-              placeholder="Анна"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setTouched((t) => ({ ...t, name: true }));
-              }}
-              aria-invalid={!!showName}
-            />
-            {showName ? <p className="text-xs text-destructive">{errors.name}</p> : null}
-          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="space-y-2">
+              <label htmlFor="cb-name" className="micro text-steel">Имя</label>
+              <input
+                id="cb-name"
+                className="field"
+                placeholder="Анна"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setTouched((t) => ({ ...t, name: true }));
+                }}
+                aria-invalid={!!showName}
+              />
+              {showName ? <p className="text-xs text-destructive">{errors.name}</p> : null}
+            </div>
 
-          <div className="space-y-2">
-            <label htmlFor="cb-phone" className="eyebrow">Телефон</label>
-            <PhoneInput
-              id="cb-phone"
-              value={phone}
-              onValueChange={(v) => setPhone(v)}
-              onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-              aria-invalid={!!showPhone}
-            />
-            {showPhone ? <p className="text-xs text-destructive">{errors.phone}</p> : null}
+            <div className="space-y-2">
+              <label htmlFor="cb-phone" className="micro text-steel">Телефон</label>
+              <PhoneInput
+                id="cb-phone"
+                value={phone}
+                onValueChange={(v) => setPhone(v)}
+                onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                aria-invalid={!!showPhone}
+              />
+              {showPhone ? <p className="text-xs text-destructive">{errors.phone}</p> : null}
+            </div>
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="eyebrow mb-2">Как удобнее связаться</legend>
-            <div className="grid grid-cols-3">
+            <legend className="micro mb-2 text-steel">Как удобнее связаться</legend>
+            <div className="slot grid grid-cols-3 gap-1 rounded-2xl p-1">
               {methods.map((m) => (
                 <button
                   key={m}
@@ -89,8 +96,8 @@ export function CallbackForm() {
                   aria-pressed={method === m}
                   onClick={() => setMethod(m)}
                   className={cn(
-                    "-ml-px h-12 cursor-pointer border border-foreground text-xs font-semibold uppercase tracking-[0.12em] transition-colors first:ml-0",
-                    method === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted",
+                    "h-11 cursor-pointer rounded-xl text-sm font-semibold transition-colors",
+                    method === m ? "lumen" : "text-steel hover:text-lumen",
                   )}
                 >
                   {m}
@@ -99,7 +106,7 @@ export function CallbackForm() {
             </div>
           </fieldset>
 
-          <Button type="submit" variant="editorial" size="lg" className="w-full" disabled={sending}>
+          <Button type="submit" variant="lumen" size="lg" className="w-full" disabled={sending}>
             {sending ? "Отправляем…" : "Жду звонка"}
           </Button>
         </form>

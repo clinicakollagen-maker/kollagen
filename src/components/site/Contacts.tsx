@@ -1,6 +1,7 @@
 import { ArrowUpRight, Clock, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 
 import { clinic } from "@/lib/clinic";
+import { cn } from "@/lib/utils";
 
 import { CallbackForm } from "./CallbackForm";
 import { Reveal } from "./Reveal";
@@ -14,56 +15,59 @@ const messengers = [
 
 export function Contacts() {
   return (
-    <section id="contacts" className="border-b border-foreground">
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+    <section id="contacts">
+      <div className="mx-auto max-w-[1440px] px-5 pb-20 md:px-10 md:pb-28">
         <SectionHeading index="03" label="Контакты" title="Как нас найти" />
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-0">
-          <Reveal className="flex flex-col gap-10 lg:col-span-5 lg:border-r lg:border-foreground lg:pr-12">
-            <dl className="space-y-8">
-              <div className="flex gap-5">
-                <MapPin className="mt-1 h-5 w-5 shrink-0" />
-                <div>
-                  <dt className="eyebrow text-muted-foreground">Адрес</dt>
-                  <dd className="mt-2 font-display text-2xl uppercase tracking-wide">{clinic.address}</dd>
-                  <dd className="mt-1 text-sm text-muted-foreground">{clinic.metro}</dd>
-                </div>
+        <div className="mt-12 grid gap-3 lg:grid-cols-12">
+          <Reveal className="module flex flex-col justify-between gap-8 rounded-[32px] p-6 md:p-8 lg:col-span-5">
+            <div className="micro flex items-center justify-between text-steel">
+              <span className="flex items-center gap-2">
+                <span className="led" /> На связи
+              </span>
+              <span className="num">MSK · UTC+3</span>
+            </div>
+
+            <dl className="space-y-3">
+              <div className="slot rounded-[22px] p-5">
+                <dt className="micro flex items-center gap-2 text-steel">
+                  <MapPin className="h-3.5 w-3.5" /> Адрес
+                </dt>
+                <dd className="mt-3 text-lg font-semibold tracking-tight">{clinic.address}</dd>
+                <dd className="mt-1 text-sm text-steel">{clinic.metro}</dd>
               </div>
-              <div className="flex gap-5">
-                <Clock className="mt-1 h-5 w-5 shrink-0" />
-                <div>
-                  <dt className="eyebrow text-muted-foreground">Часы работы</dt>
-                  <dd className="mt-2 font-display text-2xl uppercase tracking-wide">{clinic.hours}</dd>
-                </div>
+              <div className="slot rounded-[22px] p-5">
+                <dt className="micro flex items-center gap-2 text-steel">
+                  <Clock className="h-3.5 w-3.5" /> Часы работы
+                </dt>
+                <dd className="num mt-3 text-base md:text-lg">{clinic.hours}</dd>
               </div>
-              <div className="flex gap-5">
-                <Phone className="mt-1 h-5 w-5 shrink-0" />
-                <div>
-                  <dt className="eyebrow text-muted-foreground">Телефон</dt>
-                  <dd className="mt-2">
-                    <a href={clinic.phoneHref} className="display text-4xl transition-opacity hover:opacity-60 md:text-5xl">
-                      {clinic.phone}
-                    </a>
-                  </dd>
-                </div>
+              <div className="slot rounded-[22px] p-5">
+                <dt className="micro flex items-center gap-2 text-steel">
+                  <Phone className="h-3.5 w-3.5" /> Телефон
+                </dt>
+                <dd className="mt-3">
+                  <a href={clinic.phoneHref} className="num text-2xl font-medium transition-opacity hover:opacity-70 md:text-3xl">
+                    {clinic.phone}
+                  </a>
+                </dd>
               </div>
             </dl>
 
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-2">
               {messengers.map((m) => (
                 <a
                   key={m.label}
                   href={m.href}
                   target="_blank"
                   rel="noreferrer"
-                  className={
-                    m.primary
-                      ? "group -mt-px flex h-16 items-center justify-between border border-foreground bg-primary px-6 text-primary-foreground transition-colors hover:bg-ink-border"
-                      : "group -mt-px flex h-16 items-center justify-between border border-foreground px-6 transition-colors hover:bg-primary hover:text-primary-foreground"
-                  }
+                  className={cn(
+                    "group flex h-14 items-center justify-between rounded-full px-6 text-sm font-semibold transition-colors",
+                    m.primary ? "lumen" : "slot text-lumen/85 hover:text-lumen",
+                  )}
                 >
-                  <span className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.16em]">
-                    {m.icon ? <m.icon className="h-5 w-5" /> : <span className="w-5 text-center font-display text-base">VK</span>}
+                  <span className="flex items-center gap-3">
+                    {m.icon ? <m.icon className="h-4 w-4" /> : <span className="num w-4 text-center text-xs font-semibold">VK</span>}
                     {m.label}
                   </span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -72,15 +76,16 @@ export function Contacts() {
             </div>
           </Reveal>
 
-          <Reveal delay={150} className="flex flex-col gap-0 lg:col-span-7 lg:pl-12">
-            <div className="relative h-72 overflow-hidden border border-b-0 border-foreground md:h-80">
+          <Reveal delay={150} className="flex flex-col gap-3 lg:col-span-7">
+            <div className="module relative h-72 overflow-hidden rounded-[32px] p-2 md:h-80">
               <iframe
                 title="Карта: расположение клиники"
                 src="https://www.openstreetmap.org/export/embed.html?bbox=37.595%2C55.760%2C37.625%2C55.772&layer=mapnik&marker=55.766%2C37.610"
-                className="map-mono h-full w-full"
+                className="map-mono h-full w-full rounded-[24px]"
                 loading="lazy"
               />
-              <span className="eyebrow absolute left-4 top-4 bg-primary px-3 py-2 text-primary-foreground">
+              <span className="module micro absolute left-5 top-5 flex items-center gap-2 rounded-full px-3.5 py-2">
+                <span className="led" />
                 {clinic.name}
               </span>
             </div>
