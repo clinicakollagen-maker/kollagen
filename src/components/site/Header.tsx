@@ -22,7 +22,6 @@ export function Header() {
     <header className="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
       <div className="module mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-[22px] pl-5 pr-2 md:h-[72px] md:rounded-[24px] md:pl-7">
         <Link to="/" className="flex items-center gap-3">
-          <span className="led" />
           <span className="text-base font-extrabold tracking-[0.14em] md:text-lg">{brand}</span>
           <span className="micro hidden text-steel sm:inline">{rest.join(" ")}</span>
         </Link>
@@ -35,7 +34,6 @@ export function Header() {
               hash={item.hash}
               className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
             >
-              <span className="num text-[0.65rem] opacity-60">0{i + 1}</span>
               {item.label}
             </Link>
           ))}
@@ -69,7 +67,6 @@ export function Header() {
                 className="slot flex items-center justify-between rounded-2xl px-5 py-4 text-lg font-semibold"
               >
                 {item.label}
-                <span className="num text-xs text-steel">0{i + 1}</span>
               </Link>
             ))}
           </nav>

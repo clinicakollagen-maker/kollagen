@@ -47,14 +47,12 @@ function Privacy() {
   return (
     <SiteShell>
       <section className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
-        <p className="micro flex items-center gap-3 text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-foreground" /> Документы
+        <p className="micro flex items-center gap-3 text-muted-foreground"> Документы
         </p>
         <h1 className="display mt-6 text-[clamp(2.5rem,6.5vw,6rem)]">Политика конфиденциальности</h1>
         <div className="mt-12 grid gap-3 md:grid-cols-12">
           <div className="module rounded-[32px] p-6 md:col-span-4 md:p-8">
-            <p className="micro flex items-center gap-2 text-steel">
-              <span className="led" /> Реквизиты
+            <p className="micro flex items-center gap-2 text-steel"> Реквизиты
             </p>
             <p className="num mt-5 text-xs leading-relaxed text-steel">{clinic.legal}</p>
           </div>

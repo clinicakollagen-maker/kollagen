@@ -9,7 +9,6 @@ import { useBooking } from "./booking-context";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export function Services() {
   const { openBooking } = useBooking();
@@ -29,15 +28,15 @@ export function Services() {
         />
 
         <TabsPrimitive.Root value={active} onValueChange={setActive} className="mt-12">
-          <div className="-mx-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
+          <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
             <TabsPrimitive.List
               aria-label="Категории услуг"
-              className="slot relative grid min-w-[760px] rounded-[24px] p-1.5"
+              className="slot relative grid min-w-[640px] md:min-w-0 rounded-[24px] p-1.5"
               style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
             >
               <span
                 aria-hidden
-                className="lumen pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[18px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="lumen pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[14px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
                   width: `calc((100% - 12px) / ${count})`,
                   transform: `translateX(${activeIndex * 100}%)`,
@@ -47,14 +46,8 @@ export function Services() {
                 <TabsPrimitive.Trigger
                   key={c.id}
                   value={c.id}
-                  className="relative z-10 flex cursor-pointer flex-col items-start gap-6 rounded-[18px] px-5 py-4 text-left text-steel transition-colors duration-300 hover:text-lumen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-lumen-foreground"
+                  className="relative z-10 flex cursor-pointer items-center rounded-[14px] px-5 py-4 text-left text-steel transition-colors duration-300 hover:text-lumen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-lumen-foreground"
                 >
-                  <span className="micro flex w-full items-center justify-between">
-                    <span>
-                      {pad(i + 1)} / {pad(count)}
-                    </span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                  </span>
                   <span className="text-base font-semibold leading-tight tracking-tight md:text-lg">
                     {c.title}
                   </span>
@@ -63,7 +56,7 @@ export function Services() {
             </TabsPrimitive.List>
           </div>
 
-          {serviceCategories.map((c, ci) => (
+          {serviceCategories.map((c) => (
             <TabsPrimitive.Content key={c.id} value={c.id} className="mt-6 focus-visible:outline-none">
               <ul className="grid gap-3">
                 {c.items.map((item, i) => (
@@ -73,9 +66,6 @@ export function Services() {
                       className="module grid grid-cols-12 items-center gap-x-6 gap-y-4 rounded-[28px] p-5 hover:[--module-bg:var(--graphite)] md:p-6"
                     >
                       <div className="col-span-12 flex gap-5 md:col-span-6">
-                        <span className="num hidden pt-1.5 text-xs text-steel sm:block">
-                          {pad(ci + 1)}.{pad(i + 1)}
-                        </span>
                         <div>
                           <h3 className="text-xl font-semibold tracking-tight md:text-2xl">{item.name}</h3>
                           <p className="mt-1.5 text-sm leading-relaxed text-steel">{item.description}</p>

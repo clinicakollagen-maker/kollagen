@@ -22,8 +22,7 @@ export function SectionHeading({ index, total = "03", label, title, aside, tone 
       <div className="grid gap-8 md:grid-cols-12 md:items-end">
         <Reveal className="md:col-span-8">
           <p className={cn("micro mb-6 flex items-center gap-3", muted)}>
-            {tone === "dark" ? <span className="led" /> : <span className="h-1.5 w-1.5 rounded-full bg-foreground" />}
-            <span className={tone === "dark" ? "text-lumen" : "text-foreground"}>
+            <span className=
               {index} / {total}
             </span>
             <span className="h-px w-8 bg-current opacity-40" />
@@ -36,13 +35,6 @@ export function SectionHeading({ index, total = "03", label, title, aside, tone 
             {aside}
           </Reveal>
         ) : null}
-      </div>
-      <div aria-hidden className={cn("micro mt-10 flex items-center gap-4", muted)}>
-        <span>0</span>
-        <span className="h-px flex-1 bg-current opacity-25" />
-        <span>50</span>
-        <span className="h-px flex-1 bg-current opacity-25" />
-        <span>100</span>
       </div>
     </div>
   );

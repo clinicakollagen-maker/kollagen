@@ -22,10 +22,9 @@ export function Contacts() {
         <div className="mt-12 grid gap-3 lg:grid-cols-12">
           <Reveal className="module flex flex-col justify-between gap-8 rounded-[32px] p-6 md:p-8 lg:col-span-5">
             <div className="micro flex items-center justify-between text-steel">
-              <span className="flex items-center gap-2">
-                <span className="led" /> На связи
+              <span className="flex items-center gap-2"> На связи
               </span>
-              <span className="num">MSK · UTC+3</span>
+              
             </div>
 
             <dl className="space-y-3">
@@ -85,7 +84,6 @@ export function Contacts() {
                 loading="lazy"
               />
               <span className="module micro absolute left-5 top-5 flex items-center gap-2 rounded-full px-3.5 py-2">
-                <span className="led" />
                 {clinic.name}
               </span>
             </div>

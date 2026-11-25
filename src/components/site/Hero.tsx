@@ -38,7 +38,6 @@ export function Hero() {
             <div className="flex animate-rise flex-wrap items-center gap-2">
               {badges.map((b) => (
                 <span key={b} className="slot micro inline-flex items-center gap-2 rounded-full px-3.5 py-2">
-                  <span className="led" />
                   {b}
                 </span>
               ))}
@@ -63,8 +62,7 @@ export function Hero() {
           <div className="relative mt-12 animate-rise [animation-delay:520ms]">
             {done ? (
               <div role="status" className="slot max-w-xl rounded-[22px] p-6">
-                <p className="micro flex items-center gap-2 text-steel">
-                  <span className="led" /> Статус: принято
+                <p className="micro flex items-center gap-2 text-steel">Заявка отправлена
                 </p>
                 <p className="display mt-3 text-3xl">Заявка принята!</p>
                 <p className="mt-2 text-sm text-steel">
@@ -100,8 +98,8 @@ export function Hero() {
             )}
 
             <div className="micro mt-10 flex items-center justify-between gap-4 border-t border-hairline pt-5 text-steel">
-              <span>Clinical grade • 100% sterile</span>
-              <span className="num hidden sm:inline">AE—01</span>
+              <span>Сертифицированные препараты · 100% стерильность</span>
+              
             </div>
           </div>
         </div>
@@ -115,7 +113,6 @@ export function Hero() {
             />
             <div className="absolute left-3 top-3">
               <span className="slot micro inline-flex items-center gap-2 rounded-full px-3.5 py-2">
-                <span className="led" />
                 Естественность — наш стандарт
               </span>
             </div>

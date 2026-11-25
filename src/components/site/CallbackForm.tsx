@@ -47,12 +47,11 @@ export function CallbackForm() {
         <form onSubmit={onSubmit} noValidate className="space-y-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="micro flex items-center gap-2 text-steel">
-                <span className="led" /> Обратная связь
+              <p className="micro flex items-center gap-2 text-steel"> Обратная связь
               </p>
               <h3 className="display mt-4 text-4xl md:text-5xl">Перезвоним вам</h3>
             </div>
-            <span className="num hidden text-xs text-steel sm:block">CB—03</span>
+            
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">

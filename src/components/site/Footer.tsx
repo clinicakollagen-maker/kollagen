@@ -19,8 +19,7 @@ export function Footer() {
           <div className="relative grid gap-12 border-b border-hairline pb-14 md:grid-cols-12">
             <div className="md:col-span-6">
               <p className="display text-[clamp(3rem,10vw,9rem)] font-extrabold">{brand}</p>
-              <p className="micro mt-5 flex items-center gap-2 text-steel">
-                <span className="led" /> {rest.join(" ")} · Москва
+              <p className="micro mt-5 flex items-center gap-2 text-steel"> {rest.join(" ")} · Москва
               </p>
             </div>
             <nav className="flex flex-col gap-4 md:col-span-3" aria-label="Навигация по сайту">
@@ -32,12 +31,10 @@ export function Footer() {
                   hash={item.hash}
                   className="flex items-center gap-3 text-sm transition-opacity hover:opacity-60"
                 >
-                  <span className="num text-xs text-steel">0{i + 1}</span>
                   {item.label}
                 </Link>
               ))}
               <Link to="/privacy" className="flex items-center gap-3 text-sm transition-opacity hover:opacity-60">
-                <span className="num text-xs text-steel">04</span>
                 Политика конфиденциальности
               </Link>
             </nav>
@@ -59,7 +56,6 @@ export function Footer() {
           </div>
         </div>
         <div className="slot micro flex items-center justify-center gap-3 px-6 py-5 text-center text-steel">
-          <span className="led" />
           Имеются противопоказания. Необходима консультация специалиста.
         </div>
       </div>

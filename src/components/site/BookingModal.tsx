@@ -48,8 +48,7 @@ export function BookingModal({ open, onOpenChange, procedure }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1.5rem)] max-w-lg gap-0 overflow-hidden p-0">
         <div className="border-b border-hairline px-6 pb-6 pt-7 md:px-8">
-          <p className="micro flex items-center gap-2 text-steel">
-            <span className="led" /> Онлайн-запись
+          <p className="micro flex items-center gap-2 text-steel"> Онлайн-запись
           </p>
           <DialogTitle className="display mt-4 pr-12 text-4xl font-semibold">Запись на приём</DialogTitle>
           <DialogDescription className="mt-3 text-sm text-steel">

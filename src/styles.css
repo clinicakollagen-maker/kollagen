@@ -18,7 +18,7 @@
 @theme inline {
   --font-display: "Manrope", "Helvetica Neue", Arial, sans-serif;
   --font-sans: "Manrope", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "Manrope", "Helvetica Neue", Arial, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -185,74 +185,51 @@
 
 /* Monospace technical micro-label, e.g. "01 / 03 — ПРАЙС-ЛИСТ" */
 @utility micro {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 500;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
 }
 
 /* Monospace numerals: prices, durations, hours, counters */
 @utility num {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
 /* Matte obsidian hardware card. Override the fill via --module-bg. */
 @utility module {
   background-color: var(--module-bg, var(--obsidian));
   color: var(--lumen);
-  border: 1px solid var(--hairline);
-  box-shadow: var(--shadow-module);
+  border: 1px solid oklch(0.269 0 0);
+  transition: background-color 0.25s ease;
 }
 
 /* Recessed dark well for inactive controls and inputs */
 @utility slot {
-  background-color: var(--slot);
-  box-shadow: var(--shadow-slot);
+  background-color: oklch(0.23 0 0);
+  border: 1px solid oklch(0.269 0 0);
 }
 
 /* Backlit white hardware switch */
 @utility lumen {
   background-color: var(--lumen);
-  color: var(--lumen-foreground);
-  box-shadow: var(--glow);
-  transition:
-    box-shadow 0.3s ease,
-    transform 0.15s ease;
+  color: oklch(0 0 0);
+  transition: opacity 0.25s ease;
   &:hover {
-    box-shadow: var(--glow-strong);
+    opacity: 0.88;
   }
 }
 
 /* Tiny glowing status indicator */
 @utility led {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  background-color: var(--lumen);
-  box-shadow:
-    0 0 8px var(--lumen),
-    0 0 2px var(--lumen);
-  animation: led-breathe 2.8s ease-in-out infinite;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  display: none;
 }
 
 /* Speaker-grille dot texture */
 @utility grille {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--lumen) 18%, transparent) 1.2px,
-    transparent 1.7px
-  );
-  background-size: 12px 12px;
-  mask-image: radial-gradient(circle at 70% 30%, black 15%, transparent 70%);
+  display: none;
 }
 
 /* Recessed input field (always on dark modules) */
@@ -264,8 +241,7 @@
   border-radius: 1rem;
   background-color: var(--slot);
   border: 1px solid transparent;
-  box-shadow: var(--shadow-slot);
-  font-size: 1rem;
+    font-size: 1rem;
   color: var(--lumen);
   outline: none;
   transition:
@@ -276,9 +252,7 @@
   }
   &:focus {
     border-color: color-mix(in oklab, var(--lumen) 35%, transparent);
-    box-shadow:
-      var(--shadow-slot),
-      0 0 0 3px color-mix(in oklab, var(--lumen) 10%, transparent);
+    box-shadow: none;
   }
   &[aria-invalid="true"] {
     border-color: var(--destructive);
