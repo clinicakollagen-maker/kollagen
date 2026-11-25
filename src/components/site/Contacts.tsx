@@ -83,7 +83,7 @@ export function Contacts() {
                 className="map-mono h-full w-full rounded-[24px]"
                 loading="lazy"
               />
-              <span className="module micro absolute left-5 top-5 flex items-center gap-2 rounded-full px-3.5 py-2">
+              <span className="module micro absolute left-5 top-5 rounded-2xl px-3.5 py-2">
                 {clinic.name}
               </span>
             </div>

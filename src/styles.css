@@ -123,7 +123,7 @@
     border-color: var(--color-border);
   }
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scroll-padding-top: 6.5rem;
   }
   body {
@@ -228,7 +228,7 @@
 /* Scroll-reveal: hidden until the observer adds .is-visible */
 @utility reveal {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(24px);
   transition:
     opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
@@ -242,6 +242,53 @@
     transform: none;
     transition: none;
   }
+}
+
+/* Custom trailing dot cursor (desktop, pointer: fine only) */
+.morph-cursor {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background-color: oklch(0 0 0);
+  border: 1px solid oklch(1 0 0);
+  border-radius: 9999px;
+  opacity: 0;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.morph-cursor[data-visible="true"] {
+  opacity: 1;
+}
+.morph-cursor[data-hovering="true"] {
+  width: 76px;
+  height: 34px;
+  margin: -17px 0 0 -38px;
+}
+.morph-cursor-pill {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: oklch(1 0 0);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.25s ease 0.08s,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  user-select: none;
+}
+.morph-cursor[data-hovering="true"] .morph-cursor-pill {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Desaturated map */

@@ -25,7 +25,7 @@ export function Services() {
         />
 
         <TabsPrimitive.Root value={active} onValueChange={setActive} className="mt-12">
-          <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
+          <div data-native-scroll className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
             <TabsPrimitive.List
               aria-label="Категории услуг"
               className="grid min-w-[640px] gap-1.5 md:min-w-0 md:grid-flow-col md:justify-start"
@@ -61,7 +61,7 @@ export function Services() {
                         </div>
                       </div>
                       <div className="col-span-5 md:col-span-2">
-                        <span className="slot micro inline-flex items-center gap-2 rounded-full px-3 py-2 text-steel">
+                        <span className="num micro flex items-center gap-2 text-steel">
                           <Timer className="h-3.5 w-3.5" />
                           {item.duration}
                         </span>

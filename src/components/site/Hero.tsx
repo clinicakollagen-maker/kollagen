@@ -9,8 +9,6 @@ import { phoneError } from "@/lib/phone";
 
 import { PhoneInput } from "./PhoneInput";
 
-const badges = ["Лицензия РФ", "Запись online"];
-
 export function Hero() {
   const [phone, setPhone] = useState("");
   const [touched, setTouched] = useState(false);
@@ -33,15 +31,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-[1440px] gap-3 lg:grid-cols-12">
         <div className="module relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6 sm:p-8 md:rounded-[36px] md:p-12 lg:col-span-7 lg:min-h-[calc(100svh-7.5rem)]">
           <div className="relative">
-            <div className="flex animate-rise flex-wrap items-center gap-2">
-              {badges.map((b) => (
-                <span key={b} className="slot micro inline-flex items-center gap-2 rounded-full px-3.5 py-2">
-                  {b}
-                </span>
-              ))}
-            </div>
-
-            <p className="micro mt-10 animate-rise text-steel [animation-delay:60ms]">
+            <p className="micro animate-rise text-steel">
               Клиника эстетической медицины · Москва
             </p>
 
@@ -109,11 +99,6 @@ export function Hero() {
               alt="Чёрно-белый портрет девушки с ухоженной кожей"
               className="absolute inset-0 h-full w-full animate-in fade-in object-cover object-[30%_center] grayscale duration-1000"
             />
-            <div className="absolute left-3 top-3">
-              <span className="slot micro inline-flex items-center gap-2 rounded-full px-3.5 py-2">
-                Естественность — наш стандарт
-              </span>
-            </div>
             <div className="module absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-[20px] px-5 py-4 backdrop-blur-md [--module-bg:color-mix(in_oklab,var(--obsidian)_80%,transparent)]">
               <span className="micro text-steel">Москва</span>
               <span className="num text-right text-xs text-lumen">{clinic.hours}</span>
