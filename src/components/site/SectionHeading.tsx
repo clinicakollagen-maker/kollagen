@@ -5,8 +5,6 @@ import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 
 type Props = {
-  index: string;
-  total?: string;
   label: string;
   title: ReactNode;
   aside?: ReactNode;
@@ -14,7 +12,7 @@ type Props = {
   tone?: "light" | "dark";
 };
 
-export function SectionHeading({ index, total = "03", label, title, aside, tone = "light" }: Props) {
+export function SectionHeading({ label, title, aside, tone = "light" }: Props) {
   const muted = tone === "dark" ? "text-steel" : "text-muted-foreground";
 
   return (
@@ -22,9 +20,6 @@ export function SectionHeading({ index, total = "03", label, title, aside, tone 
       <div className="grid gap-8 md:grid-cols-12 md:items-end">
         <Reveal className="md:col-span-8">
           <p className={cn("micro mb-6 flex items-center gap-3", muted)}>
-            <span className=
-              {index} / {total}
-            </span>
             <span className="h-px w-8 bg-current opacity-40" />
             {label}
           </p>

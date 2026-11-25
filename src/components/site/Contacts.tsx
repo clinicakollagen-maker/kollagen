@@ -17,7 +17,7 @@ export function Contacts() {
   return (
     <section id="contacts">
       <div className="mx-auto max-w-[1440px] px-5 pb-20 md:px-10 md:pb-28">
-        <SectionHeading index="03" label="Контакты" title="Как нас найти" />
+        <SectionHeading label="Контакты" title="Как нас найти" />
 
         <div className="mt-12 grid gap-3 lg:grid-cols-12">
           <Reveal className="module flex flex-col justify-between gap-8 rounded-[32px] p-6 md:p-8 lg:col-span-5">

@@ -29,7 +29,6 @@ export function About() {
     <section id="about">
       <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
         <SectionHeading
-          index="02"
           label="О клинике"
           title="Стандарты клиники"
           aside="Мы соединяем требования доказательной медицины с эстетикой естественного результата — без перегруженных лиц и лишних процедур."

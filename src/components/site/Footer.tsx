@@ -15,7 +15,6 @@ export function Footer() {
     <footer className="px-3 pb-3 md:px-6 md:pb-6">
       <div className="module mx-auto max-w-[1440px] overflow-hidden rounded-[32px] md:rounded-[36px]">
         <div className="relative px-6 pt-14 md:px-12 md:pt-20">
-          <div aria-hidden className="grille pointer-events-none absolute right-0 top-0 h-56 w-56 md:h-80 md:w-80" />
           <div className="relative grid gap-12 border-b border-hairline pb-14 md:grid-cols-12">
             <div className="md:col-span-6">
               <p className="display text-[clamp(3rem,10vw,9rem)] font-extrabold">{brand}</p>
@@ -24,7 +23,7 @@ export function Footer() {
             </div>
             <nav className="flex flex-col gap-4 md:col-span-3" aria-label="Навигация по сайту">
               <p className="micro text-steel">Навигация</p>
-              {nav.map((item, i) => (
+              {nav.map((item) => (
                 <Link
                   key={item.hash}
                   to="/"

@@ -32,8 +32,6 @@ export function Hero() {
     <section className="px-3 pt-3 md:px-6 md:pt-4">
       <div className="mx-auto grid max-w-[1440px] gap-3 lg:grid-cols-12">
         <div className="module relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6 sm:p-8 md:rounded-[36px] md:p-12 lg:col-span-7 lg:min-h-[calc(100svh-7.5rem)]">
-          <div aria-hidden className="grille pointer-events-none absolute -right-4 -top-4 h-48 w-48 md:h-72 md:w-72" />
-
           <div className="relative">
             <div className="flex animate-rise flex-wrap items-center gap-2">
               {badges.map((b) => (

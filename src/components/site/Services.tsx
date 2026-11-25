@@ -13,15 +13,12 @@ import { SectionHeading } from "./SectionHeading";
 export function Services() {
   const { openBooking } = useBooking();
   const [active, setActive] = useState(serviceCategories[0]?.id ?? "injections");
-  const count = serviceCategories.length;
-  const activeIndex = Math.max(0, serviceCategories.findIndex((c) => c.id === active));
 
   return (
     <section id="services" className="mt-3 bg-void text-lumen md:mt-6">
       <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
         <SectionHeading
           tone="dark"
-          index="01"
           label="Прайс-лист"
           title="Услуги и цены"
           aside="Прозрачные цены без скрытых доплат. Итоговая стоимость и план процедур определяются врачом на консультации."
@@ -31,22 +28,14 @@ export function Services() {
           <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
             <TabsPrimitive.List
               aria-label="Категории услуг"
-              className="slot relative grid min-w-[640px] md:min-w-0 rounded-[24px] p-1.5"
-              style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+              className="grid min-w-[640px] gap-1.5 md:min-w-0 md:grid-flow-col md:justify-start"
+              style={{ gridTemplateColumns: `repeat(${serviceCategories.length}, minmax(0, 1fr))` }}
             >
-              <span
-                aria-hidden
-                className="lumen pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[14px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  width: `calc((100% - 12px) / ${count})`,
-                  transform: `translateX(${activeIndex * 100}%)`,
-                }}
-              />
-              {serviceCategories.map((c, i) => (
+              {serviceCategories.map((c) => (
                 <TabsPrimitive.Trigger
                   key={c.id}
                   value={c.id}
-                  className="relative z-10 flex cursor-pointer items-center rounded-[14px] px-5 py-4 text-left text-steel transition-colors duration-300 hover:text-lumen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-lumen-foreground"
+                  className="flex cursor-pointer items-center rounded-2xl border border-transparent px-5 py-4 text-left text-steel transition-colors duration-200 hover:text-lumen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-lumen data-[state=active]:bg-lumen data-[state=active]:text-lumen-foreground"
                 >
                   <span className="text-base font-semibold leading-tight tracking-tight md:text-lg">
                     {c.title}

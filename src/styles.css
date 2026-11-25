@@ -9,10 +9,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AESTHETICA — tactile industrial minimalism ("medical hardware UI").
- * Monochrome only: canvas #F5F5F7, obsidian modules #161618, graphite #242426,
- * recessed slots #1E1E20, luminous white #FFFFFF controls.
- * Surfaces: `module` (dark card), `slot` (recessed well), `lumen` (backlit control), `led`.
+ * AESTHETICA — flat architectural minimalism. Strictly black, white, neutral grays.
+ * canvas #FAFAFA, near-black cards #111, hairline borders, no shadows, no glows.
  */
 
 @theme inline {
@@ -66,22 +64,22 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :root {
   --radius: 1rem;
 
   /* Raw palette */
-  --canvas: oklch(0.9702 0.0015 286); /* #F5F5F7 */
-  --void: oklch(0.1338 0.002 286); /* deep black sections */
-  --obsidian: oklch(0.1957 0.0027 286); /* #161618 */
-  --graphite: oklch(0.2603 0.0029 286); /* #242426 */
-  --slot: oklch(0.2328 0.003 286); /* #1E1E20 */
-  --steel: oklch(0.6503 0.0063 286); /* #8E8E93 */
+  --canvas: oklch(0.982 0 0); /* #FAFAFA */
+  --void: oklch(0.145 0 0); /* deep black sections */
+  --obsidian: oklch(0.16 0 0); /* #111 flat black card */
+  --graphite: oklch(0.22 0 0); /* hover fill on dark cards */
+  --slot: oklch(0.2 0 0); /* inputs and recessed fills */
+  --steel: oklch(0.62 0 0); /* muted gray text on dark */
   --lumen: oklch(1 0 0); /* #FFFFFF */
-  --lumen-foreground: oklch(0.1776 0 0); /* #111111 */
-  --hairline: color-mix(in oklab, var(--lumen) 8%, transparent);
+  --lumen-foreground: oklch(0.09 0 0); /* #111 */
+  --hairline: color-mix(in oklab, var(--lumen) 10%, transparent);
 
   /* Semantic */
   --background: var(--canvas);
@@ -94,17 +92,18 @@
   --primary-foreground: var(--lumen);
   --secondary: var(--graphite);
   --secondary-foreground: var(--lumen);
-  --muted: oklch(0.93 0.002 286);
-  --muted-foreground: oklch(0.5 0.006 286);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.5 0 0);
   --accent: var(--graphite);
   --accent-foreground: var(--lumen);
-  --destructive: oklch(0.72 0.16 25);
+  --destructive: oklch(0.62 0.19 25);
   --destructive-foreground: var(--lumen);
-  --border: oklch(0.89 0.003 286);
+  --border: oklch(0.9 0 0); /* border-neutral-200 on light */
+  --border-dark: oklch(0.27 0 0); /* border-neutral-800 on dark */
   --input: var(--slot);
   --ring: var(--steel);
 
-  --chart-1: var(--lumen);
+  --chart-1: var(--lumen-foreground);
   --chart-2: var(--steel);
   --chart-3: var(--graphite);
   --chart-4: var(--slot);
@@ -117,20 +116,6 @@
   --sidebar-accent-foreground: var(--lumen);
   --sidebar-border: var(--hairline);
   --sidebar-ring: var(--steel);
-
-  /* Lighting */
-  --shadow-module:
-    inset 0 1px 0 color-mix(in oklab, var(--lumen) 12%, transparent),
-    0 20px 40px color-mix(in oklab, var(--lumen-foreground) 12%, transparent);
-  --shadow-slot:
-    inset 0 2px 6px color-mix(in oklab, oklch(0 0 0) 55%, transparent),
-    inset 0 -1px 0 color-mix(in oklab, var(--lumen) 5%, transparent);
-  --glow:
-    0 0 24px color-mix(in oklab, var(--lumen) 45%, transparent),
-    0 0 8px color-mix(in oklab, var(--lumen) 80%, transparent);
-  --glow-strong:
-    0 0 36px color-mix(in oklab, var(--lumen) 60%, transparent),
-    0 0 10px color-mix(in oklab, var(--lumen) 90%, transparent);
 }
 
 @layer base {
@@ -157,7 +142,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -165,25 +150,15 @@
   }
 }
 
-@keyframes led-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
-/* Large neo-grotesque headings */
+/* Large heading style */
 @utility display {
   font-family: var(--font-display);
   font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
-/* Monospace technical micro-label, e.g. "01 / 03 — ПРАЙС-ЛИСТ" */
+/* Small uppercase-leaning label */
 @utility micro {
   font-family: var(--font-sans);
   font-size: 0.75rem;
@@ -192,67 +167,54 @@
   letter-spacing: 0.02em;
 }
 
-/* Monospace numerals: prices, durations, hours, counters */
+/* Tabular numerals: prices, durations, hours */
 @utility num {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
-/* Matte obsidian hardware card. Override the fill via --module-bg. */
+/* Flat black card, hairline border, no shadow. Override the fill via --module-bg. */
 @utility module {
   background-color: var(--module-bg, var(--obsidian));
   color: var(--lumen);
-  border: 1px solid oklch(0.269 0 0);
+  border: 1px solid var(--border-dark);
   transition: background-color 0.25s ease;
 }
 
-/* Recessed dark well for inactive controls and inputs */
+/* Flat recessed fill for inactive controls and inputs */
 @utility slot {
-  background-color: oklch(0.23 0 0);
-  border: 1px solid oklch(0.269 0 0);
+  background-color: color-mix(in oklab, var(--lumen) 4%, transparent);
+  border: 1px solid var(--border-dark);
 }
 
-/* Backlit white hardware switch */
+/* Flat white control */
 @utility lumen {
   background-color: var(--lumen);
-  color: oklch(0 0 0);
-  transition: opacity 0.25s ease;
+  color: var(--lumen-foreground);
+  transition: background-color 0.2s ease, opacity 0.2s ease;
   &:hover {
-    opacity: 0.88;
+    background-color: oklch(0.92 0 0);
   }
 }
 
-/* Tiny glowing status indicator */
-@utility led {
-  display: none;
-}
-
-/* Speaker-grille dot texture */
-@utility grille {
-  display: none;
-}
-
-/* Recessed input field (always on dark modules) */
+/* Flat input field (always on dark modules) */
 @utility field {
   display: block;
   width: 100%;
   height: 3.5rem;
   padding: 0 1.125rem;
   border-radius: 1rem;
-  background-color: var(--slot);
-  border: 1px solid transparent;
-    font-size: 1rem;
+  background-color: color-mix(in oklab, var(--lumen) 4%, transparent);
+  border: 1px solid var(--border-dark);
+  font-size: 1rem;
   color: var(--lumen);
   outline: none;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
   &::placeholder {
     color: var(--steel);
   }
   &:focus {
-    border-color: color-mix(in oklab, var(--lumen) 35%, transparent);
-    box-shadow: none;
+    border-color: color-mix(in oklab, var(--lumen) 45%, transparent);
   }
   &[aria-invalid="true"] {
     border-color: var(--destructive);
@@ -266,10 +228,10 @@
 /* Scroll-reveal: hidden until the observer adds .is-visible */
 @utility reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(16px);
   transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.3s ease;
   &.is-visible {
     opacity: 1;
@@ -282,7 +244,7 @@
   }
 }
 
-/* Dark grayscale map */
+/* Desaturated map */
 @utility map-mono {
   filter: grayscale(1) invert(0.92) contrast(0.9) brightness(0.95);
 }

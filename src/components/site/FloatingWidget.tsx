@@ -45,7 +45,7 @@ export function FloatingWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Закрыть меню связи" : "Связаться с клиникой"}
         aria-expanded={open}
-        className="module relative flex h-16 w-16 cursor-pointer items-center justify-center rounded-[22px] transition-transform duration-300 hover:scale-105"
+        className="module relative flex h-16 w-16 cursor-pointer items-center justify-center rounded-[22px] transition-colors duration-300 hover:[--module-bg:var(--graphite)]"
       >
         {open ? <X className="h-6 w-6" /> : <MessagesSquare className="h-6 w-6" />}
       </button>
