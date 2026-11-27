@@ -46,8 +46,8 @@ export function Header() {
           <span className="micro hidden text-steel sm:inline">{rest.join(" ")}</span>
         </Link>
 
-        <nav className="slot hidden items-center gap-1 rounded-2xl p-1 md:flex">
-          {nav.map((item, i) => (
+        <nav className="hidden items-center gap-1 md:flex">
+          {nav.map((item) => (
             <Link
               key={item.hash}
               to="/"

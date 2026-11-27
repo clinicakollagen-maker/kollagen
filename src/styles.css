@@ -244,7 +244,23 @@
   }
 }
 
-/* Custom trailing dot cursor (desktop, pointer: fine only) */
+/* Hide the system pointer wherever the custom cursor runs (desktop, fine pointer).
+   Touch devices and reduced-motion users keep the native arrow. */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* Custom circle cursor (desktop, pointer: fine only) */
 .morph-cursor {
   position: fixed;
   z-index: 100;
@@ -255,7 +271,8 @@
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
-  background-color: #000000;
+  background-color: #ffffff;
+  mix-blend-mode: difference;
   border: none;
   border-radius: 9999px;
   opacity: 0;
@@ -278,7 +295,9 @@
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: oklch(1 0 0);
+  /* Black here inverts to white on dark sections and stays readable on the
+     white circle over light sections, because the parent blends difference. */
+  color: #000000;
   opacity: 0;
   transform: translateY(4px);
   transition:

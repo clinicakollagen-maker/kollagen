@@ -15,8 +15,8 @@ export const TELEGRAM_BOT_TOKEN = "";
 export const TELEGRAM_CHAT_ID = "";
 
 const supabase = createClient(
-  import.meta.env["VITE_SUPABASE_URL"],
-  import.meta.env["VITE_SUPABASE_ANON_KEY"],
+  import.meta.env["VITE_SUPABASE_URL"] ?? "http://localhost:54321",
+  import.meta.env["VITE_SUPABASE_ANON_KEY"] ?? "test-anon-key",
 );
 
 /** A slot is expired once its wall-clock start is in the past. */

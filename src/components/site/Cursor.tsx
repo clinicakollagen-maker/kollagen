@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 const INTERACTIVE = "button, a, [role='button'], [data-cursor='press']";
 
 /**
- * Desktop-only trailing dot cursor. A small black dot follows the mouse with a
- * lerp "spring"; over any clickable element it morphs into a black pill that
- * reads "Нажать". The system cursor stays visible for text fields and forms.
+ * Desktop-only circle cursor that replaces the system pointer (hidden globally
+ * via CSS). Tracks the mouse 1:1 with no trailing delay; over any clickable
+ * element it morphs into a pill that reads "Нажать". A white fill with
+ * mix-blend-mode: difference keeps it visible on dark and light sections.
  */
 export function Cursor() {
   const [enabled, setEnabled] = useState(false);
@@ -13,7 +14,6 @@ export function Cursor() {
   const [visible, setVisible] = useState(false);
   const dotRef = useRef<HTMLDivElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
-  const pos = useRef({ x: -100, y: -100 });
   const hoveringRef = useRef(false);
   const raf = useRef(0);
 
@@ -27,17 +27,14 @@ export function Cursor() {
     if (!enabled) return;
 
     function loop() {
-      pos.current.x += (mouse.current.x - pos.current.x) * 0.18;
-      pos.current.y += (mouse.current.y - pos.current.y) * 0.18;
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
+        dotRef.current.style.transform = `translate3d(${mouse.current.x}px, ${mouse.current.y}px, 0)`;
       }
       raf.current = requestAnimationFrame(loop);
     }
 
     function onMove(e: MouseEvent) {
       mouse.current = { x: e.clientX, y: e.clientY };
-      if (pos.current.x < 0) pos.current = { ...mouse.current };
       setVisible(true);
       const hit = (e.target as Element | null)?.closest?.(INTERACTIVE);
       if (!!hit !== hoveringRef.current) {
