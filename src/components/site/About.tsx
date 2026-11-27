@@ -38,8 +38,9 @@ export function About() {
           {standards.map((s, i) => (
             <Reveal
               key={s.title}
-              delay={i * 100}
-              className="module flex min-h-[380px] flex-col justify-end rounded-[32px] p-7 hover:[--module-bg:var(--graphite)] md:p-8"
+              delay={i * 110}
+              variant="bento"
+              className="bento-item module flex min-h-[380px] flex-col justify-end rounded-[32px] p-7 hover:[--module-bg:var(--graphite)] md:p-8"
             >
               <div>
                 <p className="num text-[clamp(3.5rem,6vw,5.25rem)] font-medium leading-none">

@@ -7,10 +7,12 @@ type Props = {
   className?: string;
   delay?: number;
   as?: ElementType;
+  /** "bento" opts into the split-and-scale entrance from styles.css. */
+  variant?: "default" | "bento";
 };
 
 /** Fades and lifts its content in when it scrolls into view. */
-export function Reveal({ children, className, delay = 0, as: Tag = "div" }: Props) {
+export function Reveal({ children, className, delay = 0, as: Tag = "div", variant = "default" }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -32,7 +34,11 @@ export function Reveal({ children, className, delay = 0, as: Tag = "div" }: Prop
   }, []);
 
   return (
-    <Tag ref={ref} className={cn("reveal", className)} style={{ transitionDelay: `${delay}ms` }}>
+    <Tag
+      ref={ref}
+      className={cn(variant === "bento" ? "bento-item" : "reveal", className)}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
       {children}
     </Tag>
   );

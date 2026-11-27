@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 
@@ -16,11 +16,31 @@ const nav = [
 export function Header() {
   const { openBooking } = useBooking();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+    function onScroll() {
+      const y = window.scrollY;
+      const goingDown = y > lastScrollY.current;
+      const moved = Math.abs(y - lastScrollY.current) > 2;
+      if (moved) {
+        setHidden(goingDown && y > 120);
+        lastScrollY.current = y;
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [brand, ...rest] = clinic.name.split(" ");
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
-      <div className="module mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-[22px] pl-5 pr-2 md:h-[72px] md:rounded-[24px] md:pl-7">
+    <header
+      className="site-header sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4"
+      data-hidden={menuOpen ? false : hidden}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-[22px] bg-obsidian pl-5 pr-2 text-lumen md:h-[72px] md:rounded-[24px] md:pl-7">
         <Link to="/" className="flex items-center gap-3">
           <span className="text-base font-extrabold tracking-[0.14em] md:text-lg">{brand}</span>
           <span className="micro hidden text-steel sm:inline">{rest.join(" ")}</span>
@@ -56,7 +76,7 @@ export function Header() {
       </div>
 
       {menuOpen ? (
-        <div className="module mx-auto mt-2 max-w-[1440px] animate-rise rounded-[22px] p-3 md:hidden">
+        <div className="mx-auto mt-2 max-w-[1440px] animate-rise rounded-[22px] bg-obsidian p-3 text-lumen md:hidden">
           <nav className="flex flex-col gap-1">
             {nav.map((item, i) => (
               <Link
