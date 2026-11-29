@@ -310,76 +310,63 @@
   transform: translateY(0);
 }
 
-/* Page-transition curtain: frosted glass pane that wipes across the viewport.
-   idle/enter sit off the right edge; cover holds it over the page; exit wipes
-   left and fades. It never keeps pointer events once it is on its way out. */
-.aether-curtain {
+/* Page-transition reveal: a pure black square sitting dead centre that scales
+   up until it covers the viewport, then shrinks back into the centre and fades.
+   Sized well past the viewport so its rounded corners stay off-screen while it
+   covers. Empty by design — no text, icons or spinners. */
+.reveal-curtain {
   position: fixed;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  width: 120vmax;
+  height: 120vmax;
   z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in oklab, var(--canvas) 72%, transparent);
-  -webkit-backdrop-filter: blur(40px) saturate(115%);
-  backdrop-filter: blur(40px) saturate(115%);
-  transform: translateX(100%);
-  opacity: 1;
+  background-color: #000000;
+  border-radius: 40px;
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
   will-change: transform, opacity;
 }
-.aether-curtain[data-phase="enter"] {
+.reveal-curtain[data-phase="enter"] {
   visibility: visible;
-  transform: translateX(100%);
-  pointer-events: auto;
-}
-.aether-curtain[data-phase="cover"] {
-  visibility: visible;
-  transform: translateX(0);
-  pointer-events: auto;
-  transition: transform 450ms cubic-bezier(0.77, 0, 0.175, 1);
-}
-.aether-curtain[data-phase="exit"] {
-  visibility: visible;
-  transform: translateX(-100%);
-  opacity: 0;
-  transition:
-    transform 450ms cubic-bezier(0.77, 0, 0.175, 1),
-    opacity 300ms ease 150ms;
-}
-.aether-curtain-mark {
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-.aether-curtain[data-phase="cover"] .aether-curtain-mark {
   opacity: 1;
-  transition: opacity 320ms ease 140ms;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(0);
 }
-.aether-curtain[data-phase="exit"] .aether-curtain-mark {
+.reveal-curtain[data-phase="cover"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 600ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+.reveal-curtain[data-phase="exit"] {
+  visibility: visible;
   opacity: 0;
-  transition: opacity 160ms ease;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition:
+    transform 500ms cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 250ms ease 250ms,
+    visibility 0s linear 500ms;
 }
-/* Motion-sensitive users: a plain fade in and out, no wipe. */
+/* Motion-sensitive users: a plain fade in and out, no scale reveal. */
 @media (prefers-reduced-motion: reduce) {
-  .aether-curtain[data-phase="enter"] {
-    transform: none;
+  .reveal-curtain[data-phase="enter"] {
+    transform: translate(-50%, -50%) scale(1);
     opacity: 0;
   }
-  .aether-curtain[data-phase="cover"] {
-    transform: none;
+  .reveal-curtain[data-phase="cover"] {
+    transform: translate(-50%, -50%) scale(1);
     opacity: 1;
-    transition: opacity 500ms ease;
+    transition: opacity 300ms ease;
   }
-  .aether-curtain[data-phase="exit"] {
-    transform: none;
+  .reveal-curtain[data-phase="exit"] {
+    transform: translate(-50%, -50%) scale(1);
     opacity: 0;
-    transition: opacity 500ms ease;
-  }
-  .aether-curtain-mark,
-  .aether-curtain[data-phase="cover"] .aether-curtain-mark,
-  .aether-curtain[data-phase="exit"] .aether-curtain-mark {
-    transition: none;
+    transition: opacity 300ms ease;
   }
 }
 

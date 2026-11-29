@@ -39,7 +39,7 @@ export function Footer() {
               <Link
                 to="/privacy"
                 onClick={(event) => {
-                  // Let modified clicks open the route normally; a plain click gets the curtain.
+                  // Let modified clicks open the route normally; a plain click gets the reveal.
                   if (
                     event.defaultPrevented ||
                     event.metaKey ||

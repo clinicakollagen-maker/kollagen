@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from "react";
 
 const INTERACTIVE = "button, a, [role='button'], [data-cursor='press']";
 
+/** Fraction of the remaining distance covered each 60 Hz frame. */
+const LERP = 0.15;
+
 /**
  * Desktop-only circle cursor that replaces the system pointer (hidden globally
- * via CSS). Tracks the mouse 1:1 with no trailing delay; over any clickable
- * element it morphs into a pill that reads "Нажать". A white fill with
- * mix-blend-mode: difference keeps it visible on dark and light sections.
+ * via CSS). Follows the mouse with a soft inertial trail (lerp easing) instead
+ * of snapping 1:1; over any clickable element it morphs into a pill that reads
+ * "Нажать". A white fill with mix-blend-mode: difference keeps it visible on
+ * dark and light sections.
  */
 export function Cursor() {
   const [enabled, setEnabled] = useState(false);
@@ -14,6 +18,8 @@ export function Cursor() {
   const [visible, setVisible] = useState(false);
   const dotRef = useRef<HTMLDivElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
+  const pos = useRef({ x: -100, y: -100 });
+  const primed = useRef(false);
   const hoveringRef = useRef(false);
   const raf = useRef(0);
 
@@ -26,9 +32,27 @@ export function Cursor() {
   useEffect(() => {
     if (!enabled) return;
 
-    function loop() {
+    let last = performance.now();
+
+    function loop(now: number) {
+      // Frame-rate independent easing: the trail feels the same at 60 and 144 Hz.
+      const dt = Math.min(now - last, 34);
+      last = now;
+      const target = mouse.current;
+
+      // First move (or re-entry) snaps to the pointer so it never glides in
+      // from the previous position.
+      if (!primed.current) {
+        pos.current = { ...target };
+        primed.current = true;
+      } else {
+        const ease = 1 - Math.pow(1 - LERP, dt / (1000 / 60));
+        pos.current.x += (target.x - pos.current.x) * ease;
+        pos.current.y += (target.y - pos.current.y) * ease;
+      }
+
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mouse.current.x}px, ${mouse.current.y}px, 0)`;
+        dotRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
       }
       raf.current = requestAnimationFrame(loop);
     }
@@ -45,6 +69,7 @@ export function Cursor() {
 
     function onLeave() {
       setVisible(false);
+      primed.current = false;
     }
 
     raf.current = requestAnimationFrame(loop);

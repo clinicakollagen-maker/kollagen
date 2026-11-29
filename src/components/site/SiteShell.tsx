@@ -7,12 +7,18 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { SmoothScroll } from "./SmoothScroll";
 
-export function SiteShell({ children }: { children: ReactNode }) {
+type Props = {
+  children: ReactNode;
+  /** The top navbar belongs to the landing page; inner pages hide it. */
+  showHeader?: boolean;
+};
+
+export function SiteShell({ children, showHeader = true }: Props) {
   return (
     <BookingProvider>
       <SmoothScroll />
       <Cursor />
-      <Header />
+      {showHeader ? <Header /> : null}
       <main>{children}</main>
       <Footer />
       <FloatingWidget />

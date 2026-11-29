@@ -106,7 +106,7 @@ function BackHomeButton() {
 
 function Privacy() {
   return (
-    <SiteShell>
+    <SiteShell showHeader={false}>
       <article className="mx-auto max-w-[1440px] px-5 pb-24 pt-10 md:px-10 md:pb-32 md:pt-14">
         <div className="flex items-start justify-between gap-6">
           <p className="micro flex items-center gap-3 pt-3 text-muted-foreground">

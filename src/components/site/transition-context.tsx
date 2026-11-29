@@ -15,18 +15,17 @@ import { playWhoosh } from "@/lib/sound";
 import { TransitionOverlay, type OverlayPhase } from "./TransitionOverlay";
 
 type TransitionContextValue = {
-  /** Plays the curtain, swaps the route beneath it, then reveals. */
+  /** Grows the black square, swaps the route beneath it, then reveals. */
   navigateWithTransition: (to: string) => void;
 };
 
 const TransitionContext = createContext<TransitionContextValue | null>(null);
 
-/** Slide in 450ms → swap the route → hold 150ms → slide out 450ms. */
-const ENTER_MS = 450;
-const HOLD_MS = 150;
-const EXIT_MS = 450;
-/** Reduced-motion users get a plain fade instead of the wipe. */
-const FADE_MS = 500;
+/** Square expands from the centre 600ms → swap the route → shrink away 500ms. */
+const ENTER_MS = 600;
+const EXIT_MS = 500;
+/** Reduced-motion users get a plain fade instead of the scale reveal. */
+const FADE_MS = 300;
 
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -65,26 +64,21 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         busy.current = false;
       };
 
-      // 1) Mount the curtain off-screen, then slide it in on the next paint.
+      // 1) Mount the square collapsed at the centre, then expand it next paint.
       setPhase("enter");
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setPhase("cover");
-          // 2) The wipe is now running: once it fully covers the viewport,
-          //    swap the route underneath.
+          // 2) The square now fully covers the viewport: swap the route beneath
+          //    it, scroll the new page to the top, then shrink it away.
           timers.current.push(
             window.setTimeout(() => {
               router
                 .navigate({ to })
                 .then(() => {
                   window.scrollTo(0, 0);
-                  // 3) Brief hold on the new page, then wipe out to the left.
-                  timers.current.push(
-                    window.setTimeout(() => {
-                      setPhase("exit");
-                      timers.current.push(window.setTimeout(finish, exitMs));
-                    }, HOLD_MS),
-                  );
+                  setPhase("exit");
+                  timers.current.push(window.setTimeout(finish, exitMs));
                 })
                 .catch(finish);
             }, enterMs),
