@@ -310,6 +310,79 @@
   transform: translateY(0);
 }
 
+/* Page-transition curtain: frosted glass pane that wipes across the viewport.
+   idle/enter sit off the right edge; cover holds it over the page; exit wipes
+   left and fades. It never keeps pointer events once it is on its way out. */
+.aether-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--canvas) 72%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(115%);
+  backdrop-filter: blur(40px) saturate(115%);
+  transform: translateX(100%);
+  opacity: 1;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.aether-curtain[data-phase="enter"] {
+  visibility: visible;
+  transform: translateX(100%);
+  pointer-events: auto;
+}
+.aether-curtain[data-phase="cover"] {
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+  transition: transform 450ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+.aether-curtain[data-phase="exit"] {
+  visibility: visible;
+  transform: translateX(-100%);
+  opacity: 0;
+  transition:
+    transform 450ms cubic-bezier(0.77, 0, 0.175, 1),
+    opacity 300ms ease 150ms;
+}
+.aether-curtain-mark {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.aether-curtain[data-phase="cover"] .aether-curtain-mark {
+  opacity: 1;
+  transition: opacity 320ms ease 140ms;
+}
+.aether-curtain[data-phase="exit"] .aether-curtain-mark {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+/* Motion-sensitive users: a plain fade in and out, no wipe. */
+@media (prefers-reduced-motion: reduce) {
+  .aether-curtain[data-phase="enter"] {
+    transform: none;
+    opacity: 0;
+  }
+  .aether-curtain[data-phase="cover"] {
+    transform: none;
+    opacity: 1;
+    transition: opacity 500ms ease;
+  }
+  .aether-curtain[data-phase="exit"] {
+    transform: none;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  .aether-curtain-mark,
+  .aether-curtain[data-phase="cover"] .aether-curtain-mark,
+  .aether-curtain[data-phase="exit"] .aether-curtain-mark {
+    transition: none;
+  }
+}
+
 /* Auto-hiding navbar: scrolls out of view on scroll-down */
 .site-header {
   transition:

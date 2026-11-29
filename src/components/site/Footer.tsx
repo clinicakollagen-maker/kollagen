@@ -15,7 +15,7 @@ export function Footer() {
   const { navigateWithTransition } = usePageTransition();
 
   return (
-    <footer className="px-3 pb-3 md:px-6 md:pb-6">
+    <footer className="relative z-50 px-3 pb-3 md:px-6 md:pb-6">
       <div className="module mx-auto max-w-[1440px] overflow-hidden rounded-[32px] md:rounded-[36px]">
         <div className="relative px-6 pt-14 md:px-12 md:pt-20">
           <div className="relative grid gap-12 border-b border-hairline pb-14 md:grid-cols-12">
@@ -36,13 +36,27 @@ export function Footer() {
                   {item.label}
                 </Link>
               ))}
-              <button
-                type="button"
-                onClick={() => navigateWithTransition("/privacy")}
-                className="flex cursor-pointer items-center gap-3 text-start text-sm transition-opacity hover:opacity-60"
+              <Link
+                to="/privacy"
+                onClick={(event) => {
+                  // Let modified clicks open the route normally; a plain click gets the curtain.
+                  if (
+                    event.defaultPrevented ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.button !== 0
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  navigateWithTransition("/privacy");
+                }}
+                className="relative inline-block cursor-pointer self-start text-start text-sm tracking-[0.01em] transition-[letter-spacing] duration-500 hover:tracking-[0.09em] focus-visible:ring-2 focus-visible:ring-lumen focus-visible:ring-offset-4 focus-visible:ring-offset-obsidian focus-visible:outline-none"
               >
                 Политика конфиденциальности
-              </button>
+              </Link>
             </nav>
             <div className="flex flex-col gap-4 md:col-span-3">
               <p className="micro text-steel">Связаться</p>

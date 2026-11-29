@@ -16,7 +16,7 @@ export function FloatingWidget() {
   const { enabled: soundOn, toggle: toggleSound } = useSiteSound();
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2 md:bottom-8 md:right-8">
+    <div className="fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-2 md:bottom-8 md:right-8">
       <div
         className={cn(
           "flex flex-col items-end gap-2 transition-all duration-300",
