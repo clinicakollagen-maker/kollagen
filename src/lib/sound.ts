@@ -226,6 +226,37 @@ export function stopAmbient(): void {
   }, 1700);
 }
 
+/** Airy filtered-noise whoosh for page transitions. Subtle, gesture-gated. */
+export function playWhoosh(): void {
+  if (!ctx || !masterGain || ctx.state !== "running") return;
+  const t = ctx.currentTime;
+  const duration = 0.55;
+
+  const length = Math.ceil(duration * ctx.sampleRate);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) channel[i] = Math.random() * 2 - 1;
+
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = 0.8;
+  filter.frequency.setValueAtTime(300, t);
+  filter.frequency.exponentialRampToValueAtTime(1400, t + duration * 0.6);
+  filter.frequency.exponentialRampToValueAtTime(500, t + duration);
+
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(0.05, t + 0.12);
+  env.gain.linearRampToValueAtTime(0.0001, t + duration);
+
+  source.connect(filter).connect(env).connect(masterGain);
+  source.start(t);
+  source.stop(t + duration);
+}
+
 export function setHoverEnabled(enabled: boolean): void {
   hoverEnabled = enabled;
 }

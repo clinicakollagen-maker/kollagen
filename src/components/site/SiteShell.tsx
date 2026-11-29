@@ -6,16 +6,19 @@ import { FloatingWidget } from "./FloatingWidget";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { SmoothScroll } from "./SmoothScroll";
+import { TransitionProvider } from "./transition-context";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <BookingProvider>
-      <SmoothScroll />
-      <Cursor />
-      <Header />
-      <main>{children}</main>
-      <Footer />
-      <FloatingWidget />
-    </BookingProvider>
+    <TransitionProvider>
+      <BookingProvider>
+        <SmoothScroll />
+        <Cursor />
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <FloatingWidget />
+      </BookingProvider>
+    </TransitionProvider>
   );
 }

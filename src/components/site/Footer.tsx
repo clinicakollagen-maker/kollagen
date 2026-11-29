@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 
 import { clinic } from "@/lib/clinic";
 
+import { usePageTransition } from "./transition-context";
+
 const nav = [
   { label: "Услуги и цены", hash: "services" },
   { label: "О клинике", hash: "about" },
@@ -10,6 +12,7 @@ const nav = [
 
 export function Footer() {
   const [brand, ...rest] = clinic.name.split(" ");
+  const { navigateWithTransition } = usePageTransition();
 
   return (
     <footer className="px-3 pb-3 md:px-6 md:pb-6">
@@ -33,9 +36,13 @@ export function Footer() {
                   {item.label}
                 </Link>
               ))}
-              <Link to="/privacy" className="flex items-center gap-3 text-sm transition-opacity hover:opacity-60">
+              <button
+                type="button"
+                onClick={() => navigateWithTransition("/privacy")}
+                className="flex cursor-pointer items-center gap-3 text-start text-sm transition-opacity hover:opacity-60"
+              >
                 Политика конфиденциальности
-              </Link>
+              </button>
             </nav>
             <div className="flex flex-col gap-4 md:col-span-3">
               <p className="micro text-steel">Связаться</p>

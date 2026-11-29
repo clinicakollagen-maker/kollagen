@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteShell } from "@/components/site/SiteShell";
+import { usePageTransition } from "@/components/site/transition-context";
+import { ArrowLeft } from "lucide-react";
 import { clinic } from "@/lib/clinic";
 
 const title = "Политика конфиденциальности — AESTHETICA CLINIC";
@@ -44,9 +46,18 @@ const sections = [
 ];
 
 function Privacy() {
+  const { navigateWithTransition } = usePageTransition();
+
   return (
     <SiteShell>
       <section className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+        <button
+          type="button"
+          onClick={() => navigateWithTransition("/")}
+          className="slot mb-10 flex h-12 cursor-pointer items-center gap-3 rounded-2xl px-5 text-sm font-semibold transition-colors hover:bg-graphite"
+        >
+          <ArrowLeft className="h-4 w-4" /> Вернуться на главную
+        </button>
         <p className="micro flex items-center gap-3 text-muted-foreground"> Документы
         </p>
         <h1 className="display mt-6 text-[clamp(2.5rem,6.5vw,6rem)]">Политика конфиденциальности</h1>
