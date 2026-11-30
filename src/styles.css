@@ -260,14 +260,12 @@
   }
 }
 
-/* Custom circle cursor (desktop, pointer: fine only) */
+/* Custom circle cursor (desktop, pointer: fine only). Position and hover scale
+   are written into one transform by JS, so the shape stays a perfect circle. */
 .morph-cursor {
   position: fixed;
   z-index: 100;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
@@ -276,38 +274,10 @@
   border: none;
   border-radius: 9999px;
   opacity: 0;
-  transition:
-    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    margin 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 .morph-cursor[data-visible="true"] {
   opacity: 1;
-}
-.morph-cursor[data-hovering="true"] {
-  width: 76px;
-  height: 34px;
-  margin: -17px 0 0 -38px;
-}
-.morph-cursor-pill {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  /* Black here inverts to white on dark sections and stays readable on the
-     white circle over light sections, because the parent blends difference. */
-  color: #000000;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.25s ease 0.08s,
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-  user-select: none;
-}
-.morph-cursor[data-hovering="true"] .morph-cursor-pill {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* Page-transition reveal: a pure black square sitting dead centre that scales

@@ -18,13 +18,17 @@ export function Footer() {
     <footer className="relative z-50 px-3 pb-3 md:px-6 md:pb-6">
       <div className="module mx-auto max-w-[1440px] overflow-hidden rounded-[32px] md:rounded-[36px]">
         <div className="relative px-6 pt-14 md:px-12 md:pt-20">
-          <div className="relative grid gap-12 border-b border-hairline pb-14 md:grid-cols-12">
-            <div className="md:col-span-6">
-              <p className="display text-[clamp(3rem,10vw,9rem)] font-extrabold">{brand}</p>
-              <p className="micro mt-5 flex items-center gap-2 text-steel"> {rest.join(" ")} · Москва
-              </p>
-            </div>
-            <nav className="flex flex-col gap-4 md:col-span-3" aria-label="Навигация по сайту">
+          {/* The giant wordmark gets its own full-width row so it can never
+              collide with the navigation or contact columns below. */}
+          <div className="pb-10 md:pb-14">
+            <p className="display text-[clamp(2.5rem,11vw,9rem)] font-extrabold">{brand}</p>
+            <p className="micro mt-4 flex items-center gap-2 text-steel">
+              {rest.join(" ")} · Москва
+            </p>
+          </div>
+
+          <div className="grid gap-10 border-t border-hairline pt-10 md:grid-cols-12 md:gap-8 md:pt-12">
+            <nav className="flex flex-col gap-4 md:col-span-5" aria-label="Навигация по сайту">
               <p className="micro text-steel">Навигация</p>
               {nav.map((item) => (
                 <Link
@@ -53,14 +57,17 @@ export function Footer() {
                   event.preventDefault();
                   navigateWithTransition("/privacy");
                 }}
-                className="relative inline-block cursor-pointer self-start text-start text-sm tracking-[0.01em] transition-[letter-spacing] duration-500 hover:tracking-[0.09em] focus-visible:ring-2 focus-visible:ring-lumen focus-visible:ring-offset-4 focus-visible:ring-offset-obsidian focus-visible:outline-none"
+                className="relative inline-block cursor-pointer self-start whitespace-nowrap text-start text-sm underline-offset-4 transition-opacity duration-300 hover:underline hover:opacity-70 focus-visible:ring-2 focus-visible:ring-lumen focus-visible:ring-offset-4 focus-visible:ring-offset-obsidian focus-visible:outline-none"
               >
                 Политика конфиденциальности
               </Link>
             </nav>
-            <div className="flex flex-col gap-4 md:col-span-3">
+            <div className="flex flex-col gap-4 md:col-span-4 md:col-start-9">
               <p className="micro text-steel">Связаться</p>
-              <a href={clinic.phoneHref} className="num text-lg transition-opacity hover:opacity-60">
+              <a
+                href={clinic.phoneHref}
+                className="num text-lg transition-opacity hover:opacity-60"
+              >
                 {clinic.phone}
               </a>
               <p className="text-sm text-steel">{clinic.address}</p>
