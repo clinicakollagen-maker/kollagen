@@ -2,16 +2,21 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 
 import { BookingModal } from "./BookingModal";
 
-type BookingContextValue = { openBooking: (procedure?: string) => void };
+type BookingContextValue = {
+  /** Opens the booking flow, optionally pre-selecting a procedure and phone. */
+  openBooking: (procedure?: string, phone?: string) => void;
+};
 
 const BookingContext = createContext<BookingContextValue | null>(null);
 
 export function BookingProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [procedure, setProcedure] = useState("");
+  const [phone, setPhone] = useState("");
 
-  const openBooking = useCallback((p?: string) => {
+  const openBooking = useCallback((p?: string, initialPhone?: string) => {
     setProcedure(p ?? "");
+    setPhone(initialPhone ?? "");
     setOpen(true);
   }, []);
 
@@ -20,7 +25,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   return (
     <BookingContext.Provider value={value}>
       {children}
-      <BookingModal open={open} onOpenChange={setOpen} procedure={procedure} />
+      <BookingModal open={open} onOpenChange={setOpen} procedure={procedure} initialPhone={phone} />
     </BookingContext.Provider>
   );
 }

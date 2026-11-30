@@ -380,15 +380,43 @@
   }
 }
 
-/* Animated checkmark draw-in for the booking confirmation */
+/* Booking confirmation: the ring and checkmark draw themselves in. */
+.booking-check-ring {
+  stroke-dasharray: 164;
+  stroke-dashoffset: 164;
+  animation: booking-check-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
 .booking-check-path {
-  stroke-dasharray: 30;
-  stroke-dashoffset: 30;
-  animation: booking-check-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: booking-check-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards;
 }
 @keyframes booking-check-draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+.booking-success {
+  animation: booking-success-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes booking-success-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking-check-ring,
+  .booking-check-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .booking-success {
+    animation: none;
   }
 }
 

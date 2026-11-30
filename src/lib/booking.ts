@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
+import { sendBookingToTelegram } from "@/lib/telegram";
+
 export type Booking = {
   id: string;
   date: string; // YYYY-MM-DD
@@ -7,12 +9,11 @@ export type Booking = {
   service: string;
   clientName: string;
   clientPhone: string;
+  dayOfWeek: string;
+  comment: string;
 };
 
 export type BookingInput = Omit<Booking, "id">;
-
-export const TELEGRAM_BOT_TOKEN = "";
-export const TELEGRAM_CHAT_ID = "";
 
 const supabase = createClient(
   import.meta.env["VITE_SUPABASE_URL"] ?? "http://localhost:54321",
@@ -43,9 +44,7 @@ export function todayKey(now = new Date()): string {
 async function releaseExpired(): Promise<void> {
   const { data, error } = await supabase.from("bookings").select("id, date, time");
   if (error || !data) return;
-  const expired = data
-    .filter((b) => isSlotInPast(b.date, b.time))
-    .map((b) => b.id);
+  const expired = data.filter((b) => isSlotInPast(b.date, b.time)).map((b) => b.id);
   if (expired.length === 0) return;
   await supabase.from("bookings").delete().in("id", expired);
 }
@@ -55,7 +54,7 @@ export async function getBookedSlots(): Promise<Map<string, Booking>> {
   await releaseExpired();
   const { data, error } = await supabase
     .from("bookings")
-    .select("id, date, time, service, client_name, client_phone")
+    .select("id, date, time, service, client_name, client_phone, day_of_week, comment")
     .order("date");
   const map = new Map<string, Booking>();
   if (error || !data) return map;
@@ -67,6 +66,8 @@ export async function getBookedSlots(): Promise<Map<string, Booking>> {
       service: b.service,
       clientName: b.client_name,
       clientPhone: b.client_phone,
+      dayOfWeek: b.day_of_week ?? "",
+      comment: b.comment ?? "",
     });
   }
   return map;
@@ -85,33 +86,24 @@ export async function createBooking(
     service: input.service,
     client_name: input.clientName,
     client_phone: input.clientPhone,
+    day_of_week: input.dayOfWeek,
+    comment: input.comment || null,
   });
   if (!error) {
-    await sendTelegramNotification(input);
+    // Fire-and-forget: the confirmation must never wait on Telegram.
+    void sendBookingToTelegram({
+      data: {
+        service: input.service,
+        date: input.date,
+        dayOfWeek: input.dayOfWeek,
+        time: input.time,
+        clientName: input.clientName,
+        phone: input.clientPhone,
+        comment: input.comment,
+      },
+    }).catch(() => undefined);
     return { ok: true };
   }
   if (error.code === "23505") return { ok: false, reason: "taken" };
   return { ok: false, reason: "error" };
-}
-
-/** Booking details to the clinic's Telegram bot. No-ops until configured. */
-async function sendTelegramNotification(b: BookingInput): Promise<void> {
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-  const text = [
-    "🦷 Новая запись в клинику",
-    `Услуга: ${b.service}`,
-    `Дата: ${b.date}`,
-    `Время: ${b.time}`,
-    `Имя: ${b.clientName}`,
-    `Телефон: ${b.clientPhone}`,
-  ].join("\n");
-  try {
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text }),
-    });
-  } catch {
-    // Notification is best-effort; the booking itself is already saved.
-  }
 }

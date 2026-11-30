@@ -257,6 +257,43 @@ export function playWhoosh(): void {
   source.stop(t + duration);
 }
 
+/** Gentle two-tone confirmation chime after a booking is saved. */
+export function playConfirmationChime(): void {
+  if (!ctx || !masterGain || ctx.state !== "running") return;
+  const c = ctx;
+  const master = masterGain;
+  const start = c.currentTime;
+
+  [659.25, 987.77].forEach((freq, i) => {
+    const at = start + i * 0.13;
+
+    const osc = c.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, at);
+
+    const partial = c.createOscillator();
+    partial.type = "sine";
+    partial.frequency.setValueAtTime(freq * 2, at);
+
+    const env = c.createGain();
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(0.09, at + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + 0.9);
+
+    const partialEnv = c.createGain();
+    partialEnv.gain.setValueAtTime(0, at);
+    partialEnv.gain.linearRampToValueAtTime(0.018, at + 0.01);
+    partialEnv.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+
+    osc.connect(env).connect(master);
+    partial.connect(partialEnv).connect(master);
+    osc.start(at);
+    partial.start(at);
+    osc.stop(at + 1);
+    partial.stop(at + 0.5);
+  });
+}
+
 export function setHoverEnabled(enabled: boolean): void {
   hoverEnabled = enabled;
 }
