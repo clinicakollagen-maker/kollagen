@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { isSlotInPast, type Booking } from "@/lib/booking";
 import { dateKey, monthShort, nextDays, TIME_SLOTS, weekdayShort } from "@/lib/schedule";
@@ -32,14 +33,70 @@ export function BookingCalendar({
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }, []);
 
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  const syncEdges = useCallback(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    const next = {
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    };
+    // Skip the re-render while smooth-scrolling inside the same card range.
+    setEdges((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
+  }, []);
+
+  useEffect(() => {
+    syncEdges();
+    window.addEventListener("resize", syncEdges);
+    return () => window.removeEventListener("resize", syncEdges);
+  }, [syncEdges]);
+
+  /** Moves the strip by exactly one card so full cards always stay aligned. */
+  const scrollByCard = (direction: -1 | 1) => {
+    const el = stripRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+    const step = (card?.offsetWidth ?? el.clientWidth) + gap;
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
   return (
     <div className="space-y-6">
       <div>
-        <div className="mb-3 flex items-baseline justify-between gap-3">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <p className="micro text-steel">Дата</p>
-          <p className="micro text-steel">Ближайшие 14 дней</p>
+          <div className="flex items-center gap-3">
+            <p className="micro hidden text-steel sm:block">Ближайшие 14 дней</p>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                aria-label="Предыдущие даты"
+                disabled={!edges.left}
+                onClick={() => scrollByCard(-1)}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline text-steel transition-colors hover:border-lumen/40 hover:text-lumen disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-hairline disabled:hover:text-steel"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Следующие даты"
+                disabled={!edges.right}
+                onClick={() => scrollByCard(1)}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline text-steel transition-colors hover:border-lumen/40 hover:text-lumen disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-hairline disabled:hover:text-steel"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
+        <div
+          ref={stripRef}
+          onScroll={syncEdges}
+          className="date-strip flex snap-x snap-mandatory gap-2 overflow-x-auto py-1"
+        >
           {days.map((day) => {
             const key = dateKey(day);
             const active = selectedDate === key;
@@ -52,7 +109,7 @@ export function BookingCalendar({
                 aria-pressed={active}
                 onClick={() => onSelectDate(key)}
                 className={cn(
-                  "flex w-[68px] shrink-0 flex-col items-center gap-1 rounded-2xl px-2 py-3 transition-colors",
+                  "flex snap-start flex-col items-center gap-1 rounded-2xl px-2 py-3 transition-colors",
                   past
                     ? "slot cursor-not-allowed text-steel/40"
                     : active

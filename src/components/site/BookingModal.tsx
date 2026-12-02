@@ -142,7 +142,7 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1.5rem)] max-w-2xl gap-0 overflow-hidden p-0 backdrop-blur-2xl [--module-bg:color-mix(in_oklab,var(--obsidian)_90%,transparent)]">
-        <div className="border-b border-hairline px-6 pb-6 pt-7 md:px-8">
+        <div className="min-w-0 border-b border-hairline px-6 pb-6 pt-7 md:px-8">
           <div className="flex items-center justify-between gap-4 pr-12">
             <p className="micro text-steel">{done ? "Подтверждение" : `Шаг ${stepIndex} из 3`}</p>
             {done ? null : (
@@ -167,7 +167,7 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
           </DialogDescription>
         </div>
 
-        <div className="px-6 py-7 md:px-8">
+        <div className="min-w-0 px-6 py-7 md:px-8">
           {done && selectedDate && selectedTime ? (
             <BookingSuccess
               service={service}
