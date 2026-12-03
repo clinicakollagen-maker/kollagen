@@ -1,5 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-
 import { sendBookingToTelegram } from "@/lib/telegram";
 
 export type Booking = {
@@ -15,10 +13,12 @@ export type Booking = {
 
 export type BookingInput = Omit<Booking, "id">;
 
-const supabase = createClient(
-  import.meta.env["VITE_SUPABASE_URL"] ?? "http://localhost:54321",
-  import.meta.env["VITE_SUPABASE_ANON_KEY"] ?? "test-anon-key",
-);
+/**
+ * The site is fully static (GitHub Pages), so bookings live in this browser's
+ * localStorage instead of a database. Telegram still receives every confirmed
+ * booking, so the clinic sees it even though the browser holds the slot.
+ */
+const STORAGE_KEY = "aesthetica:bookings";
 
 /** A slot is expired once its wall-clock start is in the past. */
 export function isSlotInPast(date: string, time: string, now = new Date()): boolean {
@@ -27,83 +27,92 @@ export function isSlotInPast(date: string, time: string, now = new Date()): bool
   return new Date(y, m - 1, d, h, min).getTime() <= now.getTime();
 }
 
-export function isDateInPast(date: string, now = new Date()): boolean {
-  const [y = 0, m = 1, d = 1] = date.split("-").map(Number);
-  const dayEnd = new Date(y, m - 1, d, 23, 59, 59, 999);
-  return dayEnd.getTime() < now.getTime();
+function isBooking(value: unknown): value is Booking {
+  if (typeof value !== "object" || value === null) return false;
+  const b = value as Record<string, unknown>;
+  return (
+    typeof b["id"] === "string" &&
+    typeof b["date"] === "string" &&
+    typeof b["time"] === "string" &&
+    typeof b["service"] === "string" &&
+    typeof b["clientName"] === "string" &&
+    typeof b["clientPhone"] === "string" &&
+    typeof b["dayOfWeek"] === "string" &&
+    typeof b["comment"] === "string"
+  );
 }
 
-export function todayKey(now = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function readStored(): Booking[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isBooking);
+  } catch {
+    return [];
+  }
 }
 
-/** Auto-release: removes bookings whose appointment time has passed. */
-async function releaseExpired(): Promise<void> {
-  const { data, error } = await supabase.from("bookings").select("id, date, time");
-  if (error || !data) return;
-  const expired = data.filter((b) => isSlotInPast(b.date, b.time)).map((b) => b.id);
-  if (expired.length === 0) return;
-  await supabase.from("bookings").delete().in("id", expired);
+function writeStored(bookings: Booking[]): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  } catch {
+    // Storage unavailable (private mode) — the slot just won't persist.
+  }
+}
+
+/** Auto-release: drops bookings whose appointment time has passed. */
+function releaseExpired(bookings: Booking[]): Booking[] {
+  const active = bookings.filter((b) => !isSlotInPast(b.date, b.time));
+  if (active.length !== bookings.length) writeStored(active);
+  return active;
+}
+
+function newId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 /** All future booked slots, keyed by "YYYY-MM-DD HH:MM". */
 export async function getBookedSlots(): Promise<Map<string, Booking>> {
-  await releaseExpired();
-  const { data, error } = await supabase
-    .from("bookings")
-    .select("id, date, time, service, client_name, client_phone, day_of_week, comment")
-    .order("date");
   const map = new Map<string, Booking>();
-  if (error || !data) return map;
-  for (const b of data) {
-    map.set(`${b.date} ${b.time}`, {
-      id: b.id,
-      date: b.date,
-      time: b.time,
-      service: b.service,
-      clientName: b.client_name,
-      clientPhone: b.client_phone,
-      dayOfWeek: b.day_of_week ?? "",
-      comment: b.comment ?? "",
-    });
+  for (const b of releaseExpired(readStored())) {
+    map.set(`${b.date} ${b.time}`, b);
   }
   return map;
 }
 
 /**
- * Confirms a booking. Returns "taken" when another visitor claimed the same
- * slot first (the unique index makes this atomic even under a race).
+ * Confirms a booking. Returns "taken" when this browser already holds the same
+ * slot. The slot is saved before the Telegram notification is sent, and the
+ * notification never blocks the confirmation.
  */
 export async function createBooking(
   input: BookingInput,
 ): Promise<{ ok: true } | { ok: false; reason: "taken" | "error" }> {
-  const { error } = await supabase.from("bookings").insert({
-    date: input.date,
-    time: input.time,
-    service: input.service,
-    client_name: input.clientName,
-    client_phone: input.clientPhone,
-    day_of_week: input.dayOfWeek,
-    comment: input.comment || null,
-  });
-  if (!error) {
-    // Fire-and-forget: the confirmation must never wait on Telegram.
-    void sendBookingToTelegram({
-      data: {
-        service: input.service,
-        date: input.date,
-        dayOfWeek: input.dayOfWeek,
-        time: input.time,
-        clientName: input.clientName,
-        phone: input.clientPhone,
-        comment: input.comment,
-      },
-    }).catch(() => undefined);
-    return { ok: true };
+  const bookings = releaseExpired(readStored());
+  const key = `${input.date} ${input.time}`;
+  if (bookings.some((b) => `${b.date} ${b.time}` === key)) {
+    return { ok: false, reason: "taken" };
   }
-  if (error.code === "23505") return { ok: false, reason: "taken" };
-  return { ok: false, reason: "error" };
+
+  const booking: Booking = { ...input, id: newId() };
+  writeStored([...bookings, booking]);
+
+  // Fire-and-forget: the confirmation must never wait on Telegram.
+  void sendBookingToTelegram({
+    service: booking.service,
+    date: booking.date,
+    dayOfWeek: booking.dayOfWeek,
+    time: booking.time,
+    clientName: booking.clientName,
+    phone: booking.clientPhone,
+    comment: booking.comment,
+  }).catch(() => undefined);
+
+  return { ok: true };
 }

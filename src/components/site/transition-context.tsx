@@ -10,8 +10,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { playWhoosh } from "@/lib/sound";
-
 import { TransitionOverlay, type OverlayPhase } from "./TransitionOverlay";
 
 type TransitionContextValue = {
@@ -54,7 +52,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     (to: string) => {
       if (busy.current) return;
       busy.current = true;
-      playWhoosh();
 
       const enterMs = reducedMotion ? FADE_MS : ENTER_MS;
       const exitMs = reducedMotion ? FADE_MS : EXIT_MS;

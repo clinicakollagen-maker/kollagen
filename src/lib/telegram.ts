@@ -1,12 +1,9 @@
-import { createServerFn } from "@tanstack/react-start";
-
 /**
- * Sends a confirmed booking to the clinic's Telegram channel.
+ * Sends a confirmed booking to the clinic's Telegram chat via the Bot API.
  *
- * Runs on the server only, so the bot token never reaches the browser bundle.
- * Reads TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID (the VITE_-prefixed names are
- * accepted as a fallback for existing setups). Without them it is a no-op —
- * the booking itself is already saved by the time this runs.
+ * The site is static, so the call runs in the browser with the public
+ * VITE_TELEGRAM_BOT_TOKEN / VITE_TELEGRAM_CHAT_ID build variables. Without
+ * them it is a no-op — the booking is already saved by the time this runs.
  */
 
 type BookingNotice = {
@@ -25,45 +22,46 @@ const clip = (value: unknown, max: number): string =>
     .trim()
     .slice(0, max);
 
-export const sendBookingToTelegram = createServerFn({ method: "POST" })
-  .validator((input: unknown): BookingNotice => {
-    const raw = (input ?? {}) as Record<string, unknown>;
-    return {
-      service: clip(raw["service"], 120),
-      date: clip(raw["date"], 40),
-      dayOfWeek: clip(raw["dayOfWeek"], 40),
-      time: clip(raw["time"], 10),
-      clientName: clip(raw["clientName"], 80),
-      phone: clip(raw["phone"], 32),
-      comment: clip(raw["comment"], 500),
-    };
-  })
-  .handler(async ({ data }) => {
-    const notice = data as unknown as BookingNotice;
-    const token = process.env["TELEGRAM_BOT_TOKEN"] ?? process.env["VITE_TELEGRAM_BOT_TOKEN"];
-    const chatId = process.env["TELEGRAM_CHAT_ID"] ?? process.env["VITE_TELEGRAM_CHAT_ID"];
-    if (!token || !chatId) return { sent: false };
+function env(name: "VITE_TELEGRAM_BOT_TOKEN" | "VITE_TELEGRAM_CHAT_ID"): string {
+  const value: unknown = import.meta.env[name];
+  return typeof value === "string" ? value.trim() : "";
+}
 
-    const text = [
-      "✨ Новая запись — AESTHETICA",
-      "",
-      `💆‍♀️ Услуга: ${notice.service}`,
-      `📅 Дата: ${notice.date} (${notice.dayOfWeek})`,
-      `⏰ Время: ${notice.time}`,
-      `👤 Клиент: ${notice.clientName}`,
-      `📞 Телефон: ${notice.phone}`,
-      `💬 Комментарий: ${notice.comment || "Нет"}`,
-    ].join("\n");
+export async function sendBookingToTelegram(input: BookingNotice): Promise<{ sent: boolean }> {
+  const notice: BookingNotice = {
+    service: clip(input.service, 120),
+    date: clip(input.date, 40),
+    dayOfWeek: clip(input.dayOfWeek, 40),
+    time: clip(input.time, 10),
+    clientName: clip(input.clientName, 80),
+    phone: clip(input.phone, 32),
+    comment: clip(input.comment, 500),
+  };
 
-    try {
-      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-      });
-      return { sent: response.ok };
-    } catch {
-      // Notification is best-effort; the booking is already stored.
-      return { sent: false };
-    }
-  });
+  const token = env("VITE_TELEGRAM_BOT_TOKEN");
+  const chatId = env("VITE_TELEGRAM_CHAT_ID");
+  if (!token || !chatId) return { sent: false };
+
+  const text = [
+    "✨ Новая запись — AESTHETICA",
+    "",
+    `💆‍♀️ Услуга: ${notice.service}`,
+    `📅 Дата: ${notice.date} (${notice.dayOfWeek})`,
+    `⏰ Время: ${notice.time}`,
+    `👤 Клиент: ${notice.clientName}`,
+    `📞 Телефон: ${notice.phone}`,
+    `💬 Комментарий: ${notice.comment || "Нет"}`,
+  ].join("\n");
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    });
+    return { sent: response.ok };
+  } catch {
+    // Notification is best-effort; the booking is already stored.
+    return { sent: false };
+  }
+}

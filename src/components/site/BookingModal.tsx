@@ -7,7 +7,6 @@ import { createBooking, getBookedSlots, type Booking } from "@/lib/booking";
 import { serviceCategories } from "@/lib/clinic";
 import { nameError, phoneError } from "@/lib/phone";
 import { formatLongDate, parseDateKey, weekdayFull } from "@/lib/schedule";
-import { playConfirmationChime } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 import { BookingCalendar } from "./BookingCalendar";
@@ -123,7 +122,6 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
     setSending(false);
     if (result.ok) {
       setDone(true);
-      playConfirmationChime();
       void refreshBooked();
       return;
     }
