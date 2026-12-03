@@ -15,7 +15,6 @@ export const TIME_SLOTS = [
   "20:00",
 ] as const;
 
-const WEEKDAY_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 const WEEKDAY_FULL = [
   "Воскресенье",
   "Понедельник",
@@ -25,19 +24,19 @@ const WEEKDAY_FULL = [
   "Пятница",
   "Суббота",
 ];
-const MONTH_SHORT = [
-  "Янв",
-  "Фев",
-  "Мар",
-  "Апр",
+const MONTH_FULL = [
+  "Январь",
+  "Февраль",
+  "Март",
+  "Апрель",
   "Май",
-  "Июн",
-  "Июл",
-  "Авг",
-  "Сен",
-  "Окт",
-  "Ноя",
-  "Дек",
+  "Июнь",
+  "Июль",
+  "Август",
+  "Сентябрь",
+  "Октябрь",
+  "Ноябрь",
+  "Декабрь",
 ];
 const MONTH_GENITIVE = [
   "января",
@@ -68,30 +67,20 @@ export function parseDateKey(key: string): Date {
   return new Date(y, m - 1, d);
 }
 
-export function weekdayShort(date: Date): string {
-  return WEEKDAY_SHORT[date.getDay()] ?? "";
-}
-
 export function weekdayFull(date: Date): string {
   return WEEKDAY_FULL[date.getDay()] ?? "";
 }
 
-export function monthShort(date: Date): string {
-  return MONTH_SHORT[date.getMonth()] ?? "";
+/** "Декабрь 2026" */
+export function monthTitle(date: Date): string {
+  return `${MONTH_FULL[date.getMonth()] ?? ""} ${date.getFullYear()}`;
 }
+
+/** Weekday headers for a Monday-first calendar grid. */
+export const WEEKDAY_HEADERS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"] as const;
 
 /** "5 декабря" */
 export function formatLongDate(key: string): string {
   const d = parseDateKey(key);
   return `${d.getDate()} ${MONTH_GENITIVE[d.getMonth()] ?? ""}`;
-}
-
-/** The next `count` days starting today, at local midnight. */
-export function nextDays(count: number, from = new Date()): Date[] {
-  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-  return Array.from({ length: count }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return d;
-  });
 }

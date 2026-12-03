@@ -420,23 +420,6 @@
   }
 }
 
-/* Booking date strip: an exact number of full cards per view, no visible scrollbar. */
-.date-strip {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.date-strip::-webkit-scrollbar {
-  display: none;
-}
-.date-strip > * {
-  flex: 0 0 calc((100% - 3 * 0.5rem) / 4);
-}
-@media (min-width: 640px) {
-  .date-strip > * {
-    flex: 0 0 calc((100% - 6 * 0.5rem) / 7);
-  }
-}
-
 /* Desaturated map */
 @utility map-mono {
   filter: grayscale(1) invert(0.92) contrast(0.9) brightness(0.95);

@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { isSlotInPast, type Booking } from "@/lib/booking";
-import { dateKey, monthShort, nextDays, TIME_SLOTS, weekdayShort } from "@/lib/schedule";
+import { dateKey, monthTitle, TIME_SLOTS, WEEKDAY_HEADERS } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
-
-const DAYS_AHEAD = 14;
 
 type Props = {
   booked: Map<string, Booking>;
@@ -15,10 +13,15 @@ type Props = {
   onSelectTime: (time: string) => void;
 };
 
+/** First day of the month that contains `date`, at local midnight. */
+function monthStart(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
 /**
- * Booking picker: a horizontal strip of the next 14 days (weekday, day number,
- * month) plus the hourly slots for the selected day. Taken and past slots are
- * disabled; the active choice is a crisp white card with dark text.
+ * Booking picker: a full monthly grid (Monday first) plus the hourly slots for
+ * the chosen day. Past months are unreachable, past days and taken or expired
+ * slots are disabled; the active choice is a crisp white card with dark text.
  */
 export function BookingCalendar({
   booked,
@@ -27,40 +30,29 @@ export function BookingCalendar({
   onSelectDate,
   onSelectTime,
 }: Props) {
-  const days = useMemo(() => nextDays(DAYS_AHEAD), []);
   const today = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }, []);
+  const [visibleMonth, setVisibleMonth] = useState(() => monthStart(today));
 
-  const stripRef = useRef<HTMLDivElement | null>(null);
-  const [edges, setEdges] = useState({ left: false, right: false });
+  // Cells of the visible month, padded with blanks so the 1st lands on its
+  // real weekday (Monday = 0).
+  const cells = useMemo(() => {
+    const year = visibleMonth.getFullYear();
+    const month = visibleMonth.getMonth();
+    const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid: (Date | null)[] = Array.from({ length: lead }, () => null);
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      grid.push(new Date(year, month, day));
+    }
+    return grid;
+  }, [visibleMonth]);
 
-  const syncEdges = useCallback(() => {
-    const el = stripRef.current;
-    if (!el) return;
-    const next = {
-      left: el.scrollLeft > 4,
-      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
-    };
-    // Skip the re-render while smooth-scrolling inside the same card range.
-    setEdges((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
-  }, []);
-
-  useEffect(() => {
-    syncEdges();
-    window.addEventListener("resize", syncEdges);
-    return () => window.removeEventListener("resize", syncEdges);
-  }, [syncEdges]);
-
-  /** Moves the strip by exactly one card so full cards always stay aligned. */
-  const scrollByCard = (direction: -1 | 1) => {
-    const el = stripRef.current;
-    if (!el) return;
-    const card = el.firstElementChild as HTMLElement | null;
-    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
-    const step = (card?.offsetWidth ?? el.clientWidth) + gap;
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  const atCurrentMonth = visibleMonth.getTime() <= monthStart(today).getTime();
+  const shiftMonth = (delta: number) => {
+    setVisibleMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
   };
 
   return (
@@ -68,60 +60,78 @@ export function BookingCalendar({
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="micro text-steel">Дата</p>
-          <div className="flex items-center gap-3">
-            <p className="micro hidden text-steel sm:block">Ближайшие 14 дней</p>
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                aria-label="Предыдущие даты"
-                disabled={!edges.left}
-                onClick={() => scrollByCard(-1)}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline text-steel transition-colors hover:border-lumen/40 hover:text-lumen disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-hairline disabled:hover:text-steel"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Следующие даты"
-                disabled={!edges.right}
-                onClick={() => scrollByCard(1)}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline text-steel transition-colors hover:border-lumen/40 hover:text-lumen disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-hairline disabled:hover:text-steel"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Предыдущий месяц"
+              disabled={atCurrentMonth}
+              onClick={() => shiftMonth(-1)}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline text-steel transition-colors hover:border-lumen/40 hover:text-lumen disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-hairline disabled:hover:text-steel"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <p className="num min-w-[8.5rem] text-center text-sm font-medium">
+              {monthTitle(visibleMonth)}
+            </p>
+            <button
+              type="button"
+              aria-label="Следующий месяц"
+              onClick={() => shiftMonth(1)}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline text-steel transition-colors hover:border-lumen/40 hover:text-lumen"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
-        <div
-          ref={stripRef}
-          onScroll={syncEdges}
-          className="date-strip flex snap-x snap-mandatory gap-2 overflow-x-auto py-1"
-        >
-          {days.map((day) => {
+
+        <div className="grid grid-cols-7 gap-1">
+          {WEEKDAY_HEADERS.map((weekday) => (
+            <span
+              key={weekday}
+              className="micro pb-1 text-center uppercase tracking-[0.12em] text-steel/70"
+            >
+              {weekday}
+            </span>
+          ))}
+          {cells.map((day, index) => {
+            if (!day) return <span key={`blank-${index}`} aria-hidden="true" />;
             const key = dateKey(day);
             const active = selectedDate === key;
             const past = day.getTime() < today.getTime();
+            const isToday = day.getTime() === today.getTime();
             return (
               <button
                 key={key}
                 type="button"
                 disabled={past}
                 aria-pressed={active}
+                aria-current={isToday ? "date" : undefined}
+                aria-label={day.toLocaleDateString("ru-RU", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
                 onClick={() => onSelectDate(key)}
                 className={cn(
-                  "flex snap-start flex-col items-center gap-1 rounded-2xl px-2 py-3 transition-colors",
+                  "num relative flex h-10 items-center justify-center rounded-xl text-sm transition-colors",
                   past
-                    ? "slot cursor-not-allowed text-steel/40"
+                    ? "pointer-events-none cursor-not-allowed text-steel/40 opacity-30"
                     : active
-                      ? "lumen font-semibold"
-                      : "slot cursor-pointer text-lumen hover:bg-graphite",
+                      ? "lumen cursor-pointer font-semibold"
+                      : "cursor-pointer text-lumen hover:bg-graphite",
+                  isToday && !active && !past && "slot",
                 )}
               >
-                <span className="micro uppercase tracking-[0.14em] opacity-70">
-                  {weekdayShort(day)}
-                </span>
-                <span className="num text-xl leading-none">{day.getDate()}</span>
-                <span className="micro opacity-70">{monthShort(day)}</span>
+                {day.getDate()}
+                {isToday ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute bottom-1.5 h-1 w-1 rounded-full bg-current",
+                      active ? "opacity-60" : "opacity-70",
+                    )}
+                  />
+                ) : null}
               </button>
             );
           })}

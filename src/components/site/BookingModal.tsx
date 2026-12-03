@@ -228,20 +228,22 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
               {loading && !loaded && !loadFailed ? (
                 <p className="text-sm text-steel">Загружаем расписание…</p>
               ) : (
-                <BookingCalendar
-                  booked={booked}
-                  selectedDate={selectedDate}
-                  selectedTime={selectedTime}
-                  onSelectDate={(date) => {
-                    setSelectedDate(date);
-                    // Drop the time if the newly picked day no longer has it.
-                    const wasTaken = selectedTime && booked.has(`${date} ${selectedTime}`);
-                    const wasPast =
-                      selectedTime && new Date(`${date}T${selectedTime}`).getTime() <= Date.now();
-                    if (wasTaken || wasPast) setSelectedTime(null);
-                  }}
-                  onSelectTime={setSelectedTime}
-                />
+                <div className="max-h-[52vh] overflow-y-auto pr-1">
+                  <BookingCalendar
+                    booked={booked}
+                    selectedDate={selectedDate}
+                    selectedTime={selectedTime}
+                    onSelectDate={(date) => {
+                      setSelectedDate(date);
+                      // Drop the time if the newly picked day no longer has it.
+                      const wasTaken = selectedTime && booked.has(`${date} ${selectedTime}`);
+                      const wasPast =
+                        selectedTime && new Date(`${date}T${selectedTime}`).getTime() <= Date.now();
+                      if (wasTaken || wasPast) setSelectedTime(null);
+                    }}
+                    onSelectTime={setSelectedTime}
+                  />
+                </div>
               )}
 
               <div className="flex flex-col gap-2 sm:flex-row">
