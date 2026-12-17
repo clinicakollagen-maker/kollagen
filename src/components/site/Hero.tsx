@@ -28,7 +28,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-[1440px] gap-3 lg:grid-cols-12">
         <div className="module relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6 sm:p-8 md:rounded-[36px] md:p-12 lg:col-span-7 lg:min-h-[calc(100svh-7.5rem)]">
           <div className="relative">
-            <p className="micro animate-rise text-steel">Клиника эстетической медицины · Москва</p>
+            <p className="micro animate-rise text-steel">{clinic.tagline}</p>
 
             <h1 className="display mt-5 text-[clamp(2.6rem,6.2vw,6.5rem)]">
               <span className="block animate-rise [animation-delay:120ms]">Эстетическая</span>
@@ -85,7 +85,7 @@ export function Hero() {
               className="absolute inset-0 h-full w-full animate-in fade-in object-cover object-[30%_center] grayscale duration-1000"
             />
             <div className="module absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-[20px] px-5 py-4 backdrop-blur-md [--module-bg:color-mix(in_oklab,var(--obsidian)_80%,transparent)]">
-              <span className="micro text-steel">Москва</span>
+              <span className="micro text-steel">{clinic.city}</span>
               <span className="num text-right text-xs text-lumen">{clinic.hours}</span>
             </div>
           </div>

@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { createBooking, getBookedSlots, type Booking } from "@/lib/booking";
-import { serviceCategories } from "@/lib/clinic";
+import { consultationName, formatDuration, serviceCategories } from "@/lib/clinic";
 import { nameError, phoneError } from "@/lib/phone";
 import { formatLongDate, parseDateKey, weekdayFull } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { BookingCalendar } from "./BookingCalendar";
 import { BookingSuccess } from "./BookingSuccess";
 import { PhoneInput } from "./PhoneInput";
 
-const CONSULTATION = "Консультация косметолога";
+const CONSULTATION = consultationName;
 
 type Props = {
   open: boolean;
@@ -188,15 +188,17 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
                   <div key={category.id}>
                     <p className="micro text-steel">{category.title}</p>
                     <div className="mt-2 space-y-1.5">
-                      {category.items.map((item) => (
-                        <ServiceOption
-                          key={item.name}
-                          title={item.name}
-                          note={item.duration}
-                          active={service === item.name}
-                          onSelect={() => setService(item.name)}
-                        />
-                      ))}
+                      {category.items
+                        .filter((item) => item.name !== CONSULTATION)
+                        .map((item) => (
+                          <ServiceOption
+                            key={item.name}
+                            title={item.name}
+                            note={formatDuration(item)}
+                            active={service === item.name}
+                            onSelect={() => setService(item.name)}
+                          />
+                        ))}
                     </div>
                   </div>
                 ))}

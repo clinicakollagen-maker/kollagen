@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageCircle, MessagesSquare, PhoneCall, Send, X } from "lucide-react";
+import { Mail, MessageCircle, MessagesSquare, PhoneCall, X } from "lucide-react";
 
 import { clinic } from "@/lib/clinic";
 import { cn } from "@/lib/utils";
@@ -22,14 +22,8 @@ export function FloatingWidget() {
         )}
         aria-hidden={!open}
       >
-        <a
-          href={clinic.telegram}
-          target="_blank"
-          rel="noreferrer"
-          className={itemClass}
-          tabIndex={open ? 0 : -1}
-        >
-          <Send className="h-4 w-4" /> Telegram
+        <a href={clinic.emailHref} className={itemClass} tabIndex={open ? 0 : -1}>
+          <Mail className="h-4 w-4" /> Почта
         </a>
         <a
           href={clinic.whatsapp}

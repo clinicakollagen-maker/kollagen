@@ -6,6 +6,8 @@
  * them it is a no-op — the booking is already saved by the time this runs.
  */
 
+import { clinic } from "@/lib/clinic";
+
 type BookingNotice = {
   service: string;
   date: string;
@@ -43,7 +45,7 @@ export async function sendBookingToTelegram(input: BookingNotice): Promise<{ sen
   if (!token || !chatId) return { sent: false };
 
   const text = [
-    "✨ Новая запись — AESTHETICA",
+    `✨ Новая запись — ${clinic.name}`,
     "",
     `💆‍♀️ Услуга: ${notice.service}`,
     `📅 Дата: ${notice.date} (${notice.dayOfWeek})`,

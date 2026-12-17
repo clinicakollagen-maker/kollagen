@@ -1,19 +1,12 @@
 /** Clinic schedule helpers shared by the booking UI. */
 
-/** Hourly slots 10:00 – 20:00, inside the clinic's 10:00 – 21:00 day. */
-export const TIME_SLOTS = [
-  "10:00",
-  "11:00",
-  "12:00",
-  "13:00",
-  "14:00",
-  "15:00",
-  "16:00",
-  "17:00",
-  "18:00",
-  "19:00",
-  "20:00",
-] as const;
+import { clinic } from "./clinic";
+
+/** Hourly slots from opening time up to an hour before closing. */
+export const TIME_SLOTS: string[] = Array.from(
+  { length: clinic.endHour - clinic.startHour },
+  (_, i) => `${String(clinic.startHour + i).padStart(2, "0")}:00`,
+);
 
 const WEEKDAY_FULL = [
   "Воскресенье",

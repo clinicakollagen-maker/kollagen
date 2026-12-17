@@ -6,9 +6,9 @@ import { Hero } from "@/components/site/Hero";
 import { Services } from "@/components/site/Services";
 import { SiteShell } from "@/components/site/SiteShell";
 
-const title = "AESTHETICA CLINIC — эстетическая косметология в Москве";
+const title = "КОЛЛАГЕН — центр эстетической и врачебной косметологии в Хабаровске";
 const description =
-  "Инъекционная и аппаратная косметология, уход и контурная пластика. Врачи с опытом от 8 лет, оригинальные препараты, прозрачные цены.";
+  "Инъекционная и аппаратная косметология, чистки, пилинги и контурная пластика. Врачи с опытом от 12 лет, оригинальные препараты, прозрачные цены.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Phone, Send } from "lucide-react";
+import { ArrowLeft, Mail, Phone } from "lucide-react";
 
 import { SiteShell } from "@/components/site/SiteShell";
 import { usePageTransition } from "@/components/site/transition-context";
-import { clinic } from "@/lib/clinic";
+import { clinic, legalLine } from "@/lib/clinic";
 
-const title = "Политика конфиденциальности — AESTHETICA CLINIC";
-const description = "Как AESTHETICA CLINIC обрабатывает и защищает персональные данные пациентов.";
+const title = "Политика конфиденциальности — КОЛЛАГЕН";
+const description = "Как КОЛЛАГЕН обрабатывает и защищает персональные данные пациентов.";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -140,7 +140,7 @@ function Privacy() {
               <div className="module rounded-[28px] p-7 md:p-8">
                 <p className="micro uppercase tracking-[0.22em] text-steel">Оператор</p>
                 <p className="mt-3 text-lg font-semibold">{clinic.name}</p>
-                <p className="num mt-4 text-xs leading-relaxed text-steel">{clinic.legal}</p>
+                <p className="num mt-4 text-xs leading-relaxed text-steel">{legalLine}</p>
                 <div className="mt-7 h-px bg-gradient-to-r from-transparent via-hairline to-transparent" />
                 <p className="micro mt-7 uppercase tracking-[0.22em] text-steel">Связаться</p>
                 <a
@@ -151,12 +151,10 @@ function Privacy() {
                 </a>
                 <p className="mt-1 text-sm text-steel">{clinic.hours}</p>
                 <a
-                  href={clinic.telegram}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={clinic.emailHref}
                   className="mt-4 inline-flex items-center gap-2 text-sm text-steel underline-offset-4 transition-colors hover:text-lumen hover:underline focus-visible:ring-2 focus-visible:ring-lumen focus-visible:ring-offset-4 focus-visible:ring-offset-obsidian focus-visible:outline-none"
                 >
-                  <Send className="h-4 w-4" /> Написать в Telegram
+                  <Mail className="h-4 w-4" /> {clinic.email}
                 </a>
               </div>
             </div>
@@ -199,12 +197,10 @@ function Privacy() {
                   <Phone className="h-4 w-4" /> Позвонить
                 </a>
                 <a
-                  href={clinic.telegram}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={clinic.emailHref}
                   className="slot inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-sm font-semibold text-lumen transition-colors hover:[--module-bg:var(--graphite)] focus-visible:ring-2 focus-visible:ring-lumen focus-visible:ring-offset-4 focus-visible:ring-offset-obsidian focus-visible:outline-none"
                 >
-                  <Send className="h-4 w-4" /> Telegram
+                  <Mail className="h-4 w-4" /> Почта
                 </a>
               </div>
             </div>

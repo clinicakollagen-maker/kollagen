@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { clinic } from "@/lib/clinic";
 import { cn } from "@/lib/utils";
@@ -8,9 +8,8 @@ import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const messengers = [
-  { label: "Написать в Telegram", href: clinic.telegram, icon: Send, primary: true },
-  { label: "Написать в WhatsApp", href: clinic.whatsapp, icon: MessageCircle, primary: false },
-  { label: "Написать во ВКонтакте", href: clinic.vk, icon: null, primary: false },
+  { label: "Написать в WhatsApp", href: clinic.whatsapp, icon: MessageCircle, primary: true },
+  { label: "Написать на почту", href: clinic.emailHref, icon: Mail, primary: false },
 ];
 
 export function Contacts() {
@@ -33,7 +32,6 @@ export function Contacts() {
                   <MapPin className="h-3.5 w-3.5" /> Адрес
                 </dt>
                 <dd className="mt-3 text-lg font-semibold tracking-tight">{clinic.address}</dd>
-                <dd className="mt-1 text-sm text-steel">{clinic.metro}</dd>
               </div>
               <div className="slot rounded-[22px] p-5">
                 <dt className="micro flex items-center gap-2 text-steel">
@@ -79,7 +77,7 @@ export function Contacts() {
             <div className="module relative h-72 overflow-hidden rounded-[32px] p-2 md:h-80">
               <iframe
                 title="Карта: расположение клиники"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=37.595%2C55.760%2C37.625%2C55.772&layer=mapnik&marker=55.766%2C37.610"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=135.089%2C48.476%2C135.109%2C48.489&layer=mapnik&marker=48.4826%2C135.0992"
                 className="map-mono h-full w-full rounded-[24px]"
                 loading="lazy"
               />

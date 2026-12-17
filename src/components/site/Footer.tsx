@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { clinic } from "@/lib/clinic";
+import { clinic, legalLine } from "@/lib/clinic";
 
 import { usePageTransition } from "./transition-context";
 
@@ -23,7 +23,7 @@ export function Footer() {
           <div className="pb-10 md:pb-14">
             <p className="display text-[clamp(2.5rem,11vw,9rem)] font-extrabold">{brand}</p>
             <p className="micro mt-4 flex items-center gap-2 text-steel">
-              {rest.join(" ")} · Москва
+              {[rest.join(" "), clinic.city].filter(Boolean).join(" · ")}
             </p>
           </div>
 
@@ -76,7 +76,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-4 py-8 text-xs leading-relaxed text-steel md:flex-row md:items-center md:justify-between">
-            <p>{clinic.legal}</p>
+            <p>{legalLine}</p>
             <p className="num shrink-0">
               © {new Date().getFullYear()} {clinic.name}
             </p>
