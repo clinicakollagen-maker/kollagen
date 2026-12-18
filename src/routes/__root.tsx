@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { TransitionProvider } from "../components/site/transition-context";
+import { A11Y_INIT_SCRIPT } from "../lib/a11y";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -85,7 +86,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Центр эстетической и врачебной косметологии в Хабаровске." },
       { name: "author", content: "КОЛЛАГЕН" },
       { property: "og:title", content: "КОЛЛАГЕН" },
-      { property: "og:description", content: "Центр эстетической и врачебной косметологии в Хабаровске." },
+      {
+        property: "og:description",
+        content: "Центр эстетической и врачебной косметологии в Хабаровске.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -114,6 +118,9 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="ru">
       <head>
         <HeadContent />
+        {/* Applies saved accessibility settings before the first paint, so a
+            returning visitor never sees a flash of the default theme. */}
+        <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
       </head>
       <body>
         {children}

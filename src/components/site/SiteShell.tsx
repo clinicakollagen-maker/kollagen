@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { A11yProvider } from "./a11y-context";
+import { AccessibilityBar } from "./AccessibilityBar";
 import { BookingProvider } from "./booking-context";
 import { Cursor } from "./Cursor";
 import { FloatingWidget } from "./FloatingWidget";
@@ -15,13 +17,17 @@ type Props = {
 
 export function SiteShell({ children, showHeader = true }: Props) {
   return (
-    <BookingProvider>
-      <SmoothScroll />
-      <Cursor />
-      {showHeader ? <Header /> : null}
-      <main>{children}</main>
-      <Footer />
-      <FloatingWidget />
-    </BookingProvider>
+    <A11yProvider>
+      {/* Above the header: the accessibility panel stays pinned to the very top. */}
+      <AccessibilityBar />
+      <BookingProvider>
+        <SmoothScroll />
+        <Cursor />
+        {showHeader ? <Header /> : null}
+        <main>{children}</main>
+        <Footer />
+        <FloatingWidget />
+      </BookingProvider>
+    </A11yProvider>
   );
 }

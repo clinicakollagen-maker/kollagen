@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { clinic } from "@/lib/clinic";
 import { phoneError } from "@/lib/phone";
 
+import { A11yImage } from "./A11yImage";
 import { useBooking } from "./booking-context";
 import { PhoneInput } from "./PhoneInput";
 
@@ -79,7 +80,7 @@ export function Hero() {
 
         <div className="module relative min-h-[460px] overflow-hidden rounded-[32px] md:rounded-[36px] lg:col-span-5">
           <div className="absolute inset-2 overflow-hidden rounded-[26px] md:rounded-[30px]">
-            <img
+            <A11yImage
               src={heroPortrait}
               alt="Чёрно-белый портрет девушки с ухоженной кожей"
               className="absolute inset-0 h-full w-full animate-in fade-in object-cover object-[30%_center] grayscale duration-1000"

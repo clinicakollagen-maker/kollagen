@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Eye, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { clinic } from "@/lib/clinic";
 
+import { useA11y } from "./a11y-context";
 import { useBooking } from "./booking-context";
 
 const nav = [
@@ -15,6 +16,7 @@ const nav = [
 
 export function Header() {
   const { openBooking } = useBooking();
+  const { active: a11yActive, toggle: toggleA11y } = useA11y();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -60,7 +62,24 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button variant="lumen" className="hidden h-12 sm:inline-flex" onClick={() => openBooking()}>
+          <button
+            type="button"
+            onClick={toggleA11y}
+            aria-pressed={a11yActive}
+            aria-label={a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+            title={a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+            className="slot flex h-12 shrink-0 items-center gap-2 rounded-2xl px-3 text-xs font-semibold text-lumen transition-colors hover:bg-graphite focus-visible:ring-2 focus-visible:ring-lumen focus-visible:outline-none lg:px-4"
+          >
+            <Eye className="h-4 w-4 shrink-0" />
+            <span className="hidden whitespace-nowrap lg:inline">
+              {a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+            </span>
+          </button>
+          <Button
+            variant="lumen"
+            className="hidden h-12 sm:inline-flex"
+            onClick={() => openBooking()}
+          >
             Записаться
           </Button>
           <button
@@ -101,6 +120,18 @@ export function Header() {
           >
             Записаться
           </Button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              toggleA11y();
+            }}
+            aria-pressed={a11yActive}
+            className="slot mt-1 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-semibold"
+          >
+            <Eye className="h-4 w-4" />
+            {a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+          </button>
         </div>
       ) : null}
     </header>

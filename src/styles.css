@@ -191,7 +191,9 @@
 @utility lumen {
   background-color: var(--lumen);
   color: var(--lumen-foreground);
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
   &:hover {
     background-color: oklch(0.92 0 0);
   }
@@ -423,4 +425,186 @@
 /* Desaturated map */
 @utility map-mono {
   filter: grayscale(1) invert(0.92) contrast(0.9) brightness(0.95);
+}
+
+/* ---------------------------------------------------------------------------
+   «Версия для слабовидящих» — ГОСТ Р 52872-2019.
+   A11yProvider writes data attributes on <html>; the rules below are unlayered
+   on purpose, so they outrank Tailwind utilities without a wall of !important.
+   --------------------------------------------------------------------------- */
+
+/* Height of the sticky control panel, measured by AccessibilityBar. */
+:root {
+  --a11y-bar-h: 0px;
+}
+
+/* Font size: text grows, geometry does not. Scaling the root font size grows
+   type, while --spacing is divided by the same factor so paddings, gaps and
+   fixed control sizes keep their pixel values and no layout can be pushed
+   apart by enlarged text. */
+html[data-a11y-font="medium"] {
+  font-size: 130%;
+  --spacing: calc(0.25rem / 1.3);
+}
+html[data-a11y-font="large"] {
+  font-size: 160%;
+  --spacing: calc(0.25rem / 1.6);
+}
+
+/* Long display words at 160% on a phone: hyphenate them instead of pushing the
+   layout sideways. Hyphenation points also shrink the min-content width, so a
+   column holding a headline can no longer grow past the screen. */
+html[data-a11y="on"] .display {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* Buttons and links keep their 48px shape but wrap and grow taller instead of
+   pushing a wide nowrap label off a phone screen. */
+html[data-a11y="on"] :is(button, a)[class~="h-12"] {
+  height: auto;
+  min-height: calc(var(--spacing) * 12);
+  padding-block: calc(var(--spacing) * 3);
+  white-space: normal;
+  text-align: center;
+}
+
+/* --- Colour schemes: pure black and white, no grays ----------------------- */
+
+/* Ч/Б — белый фон, чёрный текст. */
+html[data-a11y="on"][data-a11y-theme="bw"] {
+  --canvas: #ffffff;
+  --void: #000000;
+  --obsidian: #000000;
+  --graphite: #000000;
+  --slot: #000000;
+  --steel: #ffffff;
+  --lumen: #ffffff;
+  --lumen-foreground: #000000;
+  --hairline: #ffffff;
+
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #000000;
+  --popover-foreground: #ffffff;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #000000;
+  --secondary-foreground: #ffffff;
+  --muted: #ffffff;
+  --muted-foreground: #000000;
+  --accent: #000000;
+  --accent-foreground: #ffffff;
+  --border: #000000;
+  --border-dark: #ffffff;
+  --input: #000000;
+  --ring: #ffffff;
+}
+
+/* Инверсия — чёрный фон, белый текст. */
+html[data-a11y="on"][data-a11y-theme="inverse"] {
+  --canvas: #000000;
+  --void: #000000;
+  --obsidian: #000000;
+  --graphite: #000000;
+  --slot: #000000;
+  --steel: #ffffff;
+  --lumen: #ffffff;
+  --lumen-foreground: #000000;
+  --hairline: #ffffff;
+
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #000000;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #000000;
+  --secondary-foreground: #ffffff;
+  --muted: #000000;
+  --muted-foreground: #ffffff;
+  --accent: #000000;
+  --accent-foreground: #ffffff;
+  --border: #ffffff;
+  --border-dark: #ffffff;
+  --input: #000000;
+  --ring: #ffffff;
+}
+
+/* Ж/Ч — чёрный фон, жёлтый текст. */
+html[data-a11y="on"][data-a11y-theme="yellow"] {
+  --canvas: #000000;
+  --void: #000000;
+  --obsidian: #000000;
+  --graphite: #000000;
+  --slot: #000000;
+  --steel: #ffff00;
+  --lumen: #ffff00;
+  --lumen-foreground: #000000;
+  --hairline: #ffff00;
+
+  --background: #000000;
+  --foreground: #ffff00;
+  --card: #000000;
+  --card-foreground: #ffff00;
+  --popover: #000000;
+  --popover-foreground: #ffff00;
+  --primary: #ffff00;
+  --primary-foreground: #000000;
+  --secondary: #000000;
+  --secondary-foreground: #ffff00;
+  --muted: #000000;
+  --muted-foreground: #ffff00;
+  --accent: #000000;
+  --accent-foreground: #ffff00;
+  --border: #ffff00;
+  --border-dark: #ffff00;
+  --input: #000000;
+  --ring: #ffff00;
+}
+
+/* --- Images off: photos give way to their alt text ------------------------ */
+html[data-a11y-images="off"] img {
+  display: none !important;
+}
+
+/* --- Letter spacing / line height ---------------------------------------- */
+html[data-a11y="on"][data-a11y-spacing="wide"] body {
+  letter-spacing: 0.08em;
+}
+html[data-a11y="on"][data-a11y-spacing="wide"]
+  :is(p, li, dt, dd, blockquote, label, td, th, a, button, span, input, textarea, select) {
+  letter-spacing: 0.08em;
+}
+html[data-a11y="on"][data-a11y-spacing="wide"] :is(p, li, dd, blockquote, label) {
+  line-height: 1.8;
+}
+
+/* --- Layout: the panel sits above the auto-hiding navbar ------------------ */
+html[data-a11y="on"] {
+  scroll-padding-top: calc(6.5rem + var(--a11y-bar-h));
+}
+html[data-a11y="on"] .site-header {
+  top: var(--a11y-bar-h);
+}
+
+/* --- Readability: the blend-mode cursor and the hidden system pointer are
+       the opposite of accessible, so the mode restores the native cursor. --- */
+html[data-a11y="on"] .morph-cursor {
+  display: none !important;
+}
+html[data-a11y="on"],
+html[data-a11y="on"] body,
+html[data-a11y="on"] label {
+  cursor: auto !important;
+}
+html[data-a11y="on"] :is(a, button, [role="button"], select, summary) {
+  cursor: pointer !important;
+}
+html[data-a11y="on"] :is(input, textarea) {
+  cursor: text !important;
 }
