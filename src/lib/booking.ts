@@ -1,9 +1,13 @@
-import { sendBookingToTelegram } from "@/lib/telegram";
+import { clinic } from "@/lib/clinic";
+import { timeToMinutes } from "@/lib/schedule";
 
 export type Booking = {
   id: string;
+  specialistId: string;
+  specialistName: string;
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
+  duration: number; // minutes
   service: string;
   clientName: string;
   clientPhone: string;
@@ -15,10 +19,13 @@ export type BookingInput = Omit<Booking, "id">;
 
 /**
  * The site is fully static (GitHub Pages), so bookings live in this browser's
- * localStorage instead of a database. Telegram still receives every confirmed
- * booking, so the clinic sees it even though the browser holds the slot.
+ * localStorage instead of a database. Each specialist keeps their own schedule
+ * under `bookings_<specialistId>`; WhatsApp carries the confirmed request to
+ * the clinic.
  */
-const STORAGE_KEY = "aesthetica:bookings";
+export function storageKey(specialistId: string): string {
+  return `bookings_${specialistId}`;
+}
 
 /** A slot is expired once its wall-clock start is in the past. */
 export function isSlotInPast(date: string, time: string, now = new Date()): boolean {
@@ -32,8 +39,11 @@ function isBooking(value: unknown): value is Booking {
   const b = value as Record<string, unknown>;
   return (
     typeof b["id"] === "string" &&
+    typeof b["specialistId"] === "string" &&
+    typeof b["specialistName"] === "string" &&
     typeof b["date"] === "string" &&
     typeof b["time"] === "string" &&
+    typeof b["duration"] === "number" &&
     typeof b["service"] === "string" &&
     typeof b["clientName"] === "string" &&
     typeof b["clientPhone"] === "string" &&
@@ -42,10 +52,10 @@ function isBooking(value: unknown): value is Booking {
   );
 }
 
-function readStored(): Booking[] {
+function readStored(specialistId: string): Booking[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey(specialistId));
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -55,18 +65,18 @@ function readStored(): Booking[] {
   }
 }
 
-function writeStored(bookings: Booking[]): void {
+function writeStored(specialistId: string, bookings: Booking[]): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    window.localStorage.setItem(storageKey(specialistId), JSON.stringify(bookings));
   } catch {
     // Storage unavailable (private mode) — the slot just won't persist.
   }
 }
 
 /** Auto-release: drops bookings whose appointment time has passed. */
-function releaseExpired(bookings: Booking[]): Booking[] {
+function releaseExpired(specialistId: string, bookings: Booking[]): Booking[] {
   const active = bookings.filter((b) => !isSlotInPast(b.date, b.time));
-  if (active.length !== bookings.length) writeStored(active);
+  if (active.length !== bookings.length) writeStored(specialistId, active);
   return active;
 }
 
@@ -77,42 +87,59 @@ function newId(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+/** All future bookings of one specialist. */
+export function getBookings(specialistId: string): Booking[] {
+  return releaseExpired(specialistId, readStored(specialistId));
+}
+
 /** All future booked slots, keyed by "YYYY-MM-DD HH:MM". */
-export async function getBookedSlots(): Promise<Map<string, Booking>> {
+export function getBookedSlots(specialistId: string): Map<string, Booking> {
   const map = new Map<string, Booking>();
-  for (const b of releaseExpired(readStored())) {
+  for (const b of getBookings(specialistId)) {
     map.set(`${b.date} ${b.time}`, b);
   }
   return map;
 }
 
+/** True when the candidate interval overlaps a booking already in this schedule. */
+export function slotIsTaken(
+  date: string,
+  time: string,
+  duration: number,
+  bookings: Booking[],
+): boolean {
+  const start = timeToMinutes(time);
+  const end = start + duration;
+  return bookings.some((b) => {
+    if (b.date !== date) return false;
+    const bookedStart = timeToMinutes(b.time);
+    return start < bookedStart + b.duration && bookedStart < end;
+  });
+}
+
 /**
- * Confirms a booking. Returns "taken" when this browser already holds the same
- * slot. The slot is saved before the Telegram notification is sent, and the
- * notification never blocks the confirmation.
+ * A slot is blocked when it would run past closing time or collide with an
+ * existing appointment in this specialist's schedule.
  */
-export async function createBooking(
-  input: BookingInput,
-): Promise<{ ok: true } | { ok: false; reason: "taken" | "error" }> {
-  const bookings = releaseExpired(readStored());
-  const key = `${input.date} ${input.time}`;
-  if (bookings.some((b) => `${b.date} ${b.time}` === key)) {
+export function slotIsBlocked(
+  date: string,
+  time: string,
+  duration: number,
+  bookings: Booking[],
+): boolean {
+  return (
+    timeToMinutes(time) + duration > clinic.endHour * 60 ||
+    slotIsTaken(date, time, duration, bookings)
+  );
+}
+
+/** Confirms a booking; "taken" means the interval is already occupied. */
+export function createBooking(input: BookingInput): { ok: true } | { ok: false; reason: "taken" } {
+  const bookings = releaseExpired(input.specialistId, readStored(input.specialistId));
+  if (slotIsBlocked(input.date, input.time, input.duration, bookings)) {
     return { ok: false, reason: "taken" };
   }
 
-  const booking: Booking = { ...input, id: newId() };
-  writeStored([...bookings, booking]);
-
-  // Fire-and-forget: the confirmation must never wait on Telegram.
-  void sendBookingToTelegram({
-    service: booking.service,
-    date: booking.date,
-    dayOfWeek: booking.dayOfWeek,
-    time: booking.time,
-    clientName: booking.clientName,
-    phone: booking.clientPhone,
-    comment: booking.comment,
-  }).catch(() => undefined);
-
+  writeStored(input.specialistId, [...bookings, { ...input, id: newId() }]);
   return { ok: true };
 }

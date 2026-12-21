@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { isSlotInPast, type Booking } from "@/lib/booking";
+import { isSlotInPast, slotIsBlocked, slotIsTaken, type Booking } from "@/lib/booking";
 import { dateKey, monthTitle, TIME_SLOTS, WEEKDAY_HEADERS } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  booked: Map<string, Booking>;
+  bookings: Booking[];
+  /** Length of the chosen procedure, in minutes. */
+  duration: number;
   selectedDate: string | null;
   selectedTime: string | null;
   onSelectDate: (date: string) => void;
@@ -19,12 +21,14 @@ function monthStart(date: Date): Date {
 }
 
 /**
- * Booking picker: a full monthly grid (Monday first) plus the hourly slots for
- * the chosen day. Past months are unreachable, past days and taken or expired
- * slots are disabled; the active choice is a crisp white card with dark text.
+ * Booking picker: a full monthly grid (Monday first) plus 30-minute slots for
+ * the chosen day. Past months are unreachable, past days and slots that are
+ * taken or would run past closing are disabled; the active choice is a crisp
+ * white card with dark text.
  */
 export function BookingCalendar({
-  booked,
+  bookings,
+  duration,
   selectedDate,
   selectedTime,
   onSelectDate,
@@ -139,13 +143,17 @@ export function BookingCalendar({
       </div>
 
       <div>
-        <p className="micro mb-3 text-steel">Время</p>
+        <p className="micro mb-3 flex items-center justify-between gap-3 text-steel">
+          <span>Время</span>
+          <span className="num normal-case tracking-normal">{duration} мин</span>
+        </p>
         {selectedDate ? (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {TIME_SLOTS.map((time) => {
-              const taken = booked.has(`${selectedDate} ${time}`);
+              const taken = slotIsTaken(selectedDate, time, duration, bookings);
+              const blocked = slotIsBlocked(selectedDate, time, duration, bookings);
               const past = isSlotInPast(selectedDate, time);
-              const disabled = taken || past;
+              const disabled = blocked || past;
               const active = selectedTime === time;
               return (
                 <button
@@ -164,7 +172,7 @@ export function BookingCalendar({
                   )}
                 >
                   {time}
-                  {taken ? (
+                  {taken && !past ? (
                     <span className="micro absolute right-2 bottom-1 text-[0.6rem] text-destructive no-underline">
                       Занято
                     </span>

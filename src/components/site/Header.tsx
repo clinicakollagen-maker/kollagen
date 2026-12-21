@@ -10,6 +10,7 @@ import { useBooking } from "./booking-context";
 
 const nav = [
   { label: "Услуги и цены", hash: "services" },
+  { label: "Подбор услуг", hash: "explorer" },
   { label: "О клинике", hash: "about" },
   { label: "Контакты", hash: "contacts" },
 ] as const;
@@ -45,7 +46,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-[22px] bg-obsidian pl-5 pr-2 text-lumen md:h-[72px] md:rounded-[24px] md:pl-7">
         <Link to="/" className="flex items-center gap-3">
           <span className="text-base font-extrabold tracking-[0.14em] md:text-lg">{brand}</span>
-          <span className="micro hidden text-steel sm:inline">{rest.join(" ")}</span>
+          <span className="micro hidden text-steel lg:inline">{rest.join(" ")}</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -54,7 +55,7 @@ export function Header() {
               key={item.hash}
               to="/"
               hash={item.hash}
-              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
+              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
             >
               {item.label}
             </Link>

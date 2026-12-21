@@ -2,11 +2,31 @@
 
 import { clinic } from "./clinic";
 
-/** Hourly slots from opening time up to an hour before closing. */
+/** 30-minute slots across the working day, e.g. 09:00, 09:30 … 20:30. */
 export const TIME_SLOTS: string[] = Array.from(
-  { length: clinic.endHour - clinic.startHour },
-  (_, i) => `${String(clinic.startHour + i).padStart(2, "0")}:00`,
+  { length: (clinic.endHour - clinic.startHour) * 2 },
+  (_, i) => {
+    const total = clinic.startHour * 60 + i * 30;
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  },
 );
+
+/** Minutes since midnight for an "HH:MM" slot. */
+export function timeToMinutes(time: string): number {
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** "15:30" for a slot plus its duration in minutes. */
+export function slotEnd(time: string, duration: number): string {
+  const total = timeToMinutes(time) + duration;
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** "14:00–15:30" */
+export function formatTimeRange(start: string, duration: number): string {
+  return `${start}–${slotEnd(start, duration)}`;
+}
 
 const WEEKDAY_FULL = [
   "Воскресенье",
@@ -76,4 +96,10 @@ export const WEEKDAY_HEADERS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", 
 export function formatLongDate(key: string): string {
   const d = parseDateKey(key);
   return `${d.getDate()} ${MONTH_GENITIVE[d.getMonth()] ?? ""}`;
+}
+
+/** "5 декабря 2026" */
+export function formatFullDate(key: string): string {
+  const d = parseDateKey(key);
+  return `${d.getDate()} ${MONTH_GENITIVE[d.getMonth()] ?? ""} ${d.getFullYear()}`;
 }

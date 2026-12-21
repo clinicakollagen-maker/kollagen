@@ -1,23 +1,41 @@
+import { ArrowUpRight, MessageCircle } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { formatTimeRange } from "@/lib/schedule";
 
 type Props = {
+  specialist: string;
   service: string;
+  duration: number;
   date: string;
   dayOfWeek: string;
   time: string;
   clientName: string;
+  whatsappHref: string;
   onDone: () => void;
 };
 
 /**
  * Post-booking confirmation: the ring and checkmark draw themselves in with
- * stroke-dashoffset (CSS), followed by a summary of the appointment.
+ * stroke-dashoffset (CSS), followed by a summary and the WhatsApp handoff.
  */
-export function BookingSuccess({ service, date, dayOfWeek, time, clientName, onDone }: Props) {
+export function BookingSuccess({
+  specialist,
+  service,
+  duration,
+  date,
+  dayOfWeek,
+  time,
+  clientName,
+  whatsappHref,
+  onDone,
+}: Props) {
   const rows = [
+    { label: "Специалист", value: specialist },
     { label: "Услуга", value: service },
+    { label: "Длительность", value: `${duration} мин` },
     { label: "Дата", value: `${date}, ${dayOfWeek}` },
-    { label: "Время", value: time },
+    { label: "Время", value: formatTimeRange(time, duration) },
     { label: "Имя", value: clientName },
   ];
 
@@ -45,7 +63,7 @@ export function BookingSuccess({ service, date, dayOfWeek, time, clientName, onD
       </span>
 
       <p className="text-sm leading-relaxed text-steel">
-        Мы перезвоним в течение 10 минут, чтобы подтвердить время визита.
+        Если чат не открылся — напишите нам по кнопке ниже.
       </p>
 
       <dl className="slot space-y-3 rounded-2xl px-5 py-4">
@@ -57,9 +75,18 @@ export function BookingSuccess({ service, date, dayOfWeek, time, clientName, onD
         ))}
       </dl>
 
-      <Button variant="lumen" size="lg" className="w-full" onClick={onDone}>
-        Готово
-      </Button>
+      <div className="flex flex-col gap-2">
+        <Button asChild variant="lumen" size="lg" className="w-full">
+          <a href={whatsappHref} target="_blank" rel="noreferrer">
+            <MessageCircle />
+            Открыть WhatsApp
+            <ArrowUpRight />
+          </a>
+        </Button>
+        <Button variant="slot" size="lg" className="w-full" onClick={onDone}>
+          Готово
+        </Button>
+      </div>
     </div>
   );
 }

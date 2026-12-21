@@ -1,13 +1,35 @@
-import { useCallback, useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Check, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { createBooking, getBookedSlots, type Booking } from "@/lib/booking";
-import { consultationName, formatDuration, serviceCategories } from "@/lib/clinic";
+import {
+  createBooking,
+  getBookings,
+  isSlotInPast,
+  slotIsBlocked,
+  type Booking,
+} from "@/lib/booking";
+import {
+  clinic,
+  consultationName,
+  findProcedure,
+  formatDuration,
+  formatPrice,
+  specialists,
+  serviceCategories,
+} from "@/lib/clinic";
 import { nameError, phoneError } from "@/lib/phone";
-import { formatLongDate, parseDateKey, weekdayFull } from "@/lib/schedule";
+import {
+  formatFullDate,
+  formatLongDate,
+  formatTimeRange,
+  parseDateKey,
+  slotEnd,
+  weekdayFull,
+} from "@/lib/schedule";
 import { cn } from "@/lib/utils";
+import { buildBookingMessage, whatsappUrl } from "@/lib/whatsapp";
 
 import { BookingCalendar } from "./BookingCalendar";
 import { BookingSuccess } from "./BookingSuccess";
@@ -20,18 +42,25 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   procedure: string;
   initialPhone?: string;
+  specialistId?: string;
 };
 
-type Step = "service" | "schedule" | "details";
+type Step = "specialist" | "service" | "schedule" | "details";
+
+const STEPS: Step[] = ["specialist", "service", "schedule", "details"];
 
 const STEP_COPY: Record<Step, { title: string; description: string }> = {
+  specialist: {
+    title: "Выберите специалиста",
+    description: "Оба врача выполняют все процедуры клиники — выберите, к кому хотите попасть.",
+  },
   service: {
     title: "Выберите процедуру",
-    description: "Подберём специалиста под вашу задачу — цену и длительность уточним на приёме.",
+    description: "Длительность и стоимость подставим в запись автоматически.",
   },
   schedule: {
     title: "Выберите дату и время",
-    description: "Свободные слоты обновляются в реальном времени.",
+    description: "Слоты учитывают длительность процедуры и занятость выбранного врача.",
   },
   details: {
     title: "Ваши данные",
@@ -39,41 +68,32 @@ const STEP_COPY: Record<Step, { title: string; description: string }> = {
   },
 };
 
-export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" }: Props) {
-  const [step, setStep] = useState<Step>("service");
-  const [booked, setBooked] = useState<Map<string, Booking>>(new Map());
-  const [loading, setLoading] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+export function BookingModal({
+  open,
+  onOpenChange,
+  procedure,
+  initialPhone = "",
+  specialistId = "",
+}: Props) {
+  const [step, setStep] = useState<Step>("specialist");
+  const [specialist, setSpecialist] = useState("");
+  const [service, setService] = useState(CONSULTATION);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [service, setService] = useState(CONSULTATION);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [comment, setComment] = useState("");
   const [touched, setTouched] = useState(false);
-  const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [slotTaken, setSlotTaken] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
-
-  const refreshBooked = useCallback(async () => {
-    setLoading(true);
-    try {
-      const map = await getBookedSlots();
-      setBooked(map);
-      setLoadFailed(false);
-      setLoaded(true);
-    } catch {
-      setLoadFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    setStep("service");
+    const hasSpecialist = !!specialistId;
+    const hasService = !!procedure;
+    setStep(hasSpecialist ? (hasService ? "schedule" : "service") : "specialist");
+    setSpecialist(specialistId);
     setService(procedure || CONSULTATION);
     setSelectedDate(null);
     setSelectedTime(null);
@@ -83,74 +103,116 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
     setTouched(false);
     setDone(false);
     setSlotTaken(false);
-    setSaveFailed(false);
-    setLoaded(false);
-    void refreshBooked();
-  }, [open, procedure, initialPhone, refreshBooked]);
+  }, [open, procedure, initialPhone, specialistId]);
 
-  // Periodically re-check availability while the modal is open so bookings
-  // made by other visitors appear without reopening the modal.
+  const chosen = specialists.find((s) => s.id === specialist);
+  const procedureInfo = findProcedure(service);
+  const duration = procedureInfo?.duration ?? 30;
+  const price = procedureInfo ? formatPrice(procedureInfo) : "";
+
+  // Keep the selected doctor's schedule in sync with localStorage.
   useEffect(() => {
-    if (!open) return;
-    const id = window.setInterval(() => void refreshBooked(), 30_000);
-    return () => window.clearInterval(id);
-  }, [open, refreshBooked]);
+    setBookings(specialist ? getBookings(specialist) : []);
+  }, [specialist]);
 
   const errors = { name: nameError(name), phone: phoneError(phone) };
   const canContinue = !!selectedDate && !!selectedTime;
 
-  async function onConfirm() {
-    setTouched(true);
-    if (!selectedDate || !selectedTime || errors.name || errors.phone) return;
-    setSending(true);
+  const bookingMessage =
+    chosen && selectedDate && selectedTime
+      ? buildBookingMessage({
+          specialistName: chosen.name,
+          service,
+          duration,
+          date: formatFullDate(selectedDate),
+          dayOfWeek: weekdayFull(parseDateKey(selectedDate)),
+          time: selectedTime,
+          endTime: slotEnd(selectedTime, duration),
+          clientName: name.trim(),
+          phone,
+        })
+      : "";
+
+  function chooseSpecialist(id: string) {
+    setSpecialist(id);
+    setSelectedDate(null);
+    setSelectedTime(null);
     setSlotTaken(false);
-    setSaveFailed(false);
-    let result: Awaited<ReturnType<typeof createBooking>>;
-    try {
-      result = await createBooking({
-        date: selectedDate,
-        time: selectedTime,
-        service,
-        dayOfWeek: weekdayFull(parseDateKey(selectedDate)),
-        clientName: name.trim(),
-        clientPhone: phone,
-        comment: comment.trim(),
-      });
-    } catch {
-      result = { ok: false, reason: "error" };
-    }
-    setSending(false);
-    if (result.ok) {
-      setDone(true);
-      void refreshBooked();
-      return;
-    }
-    if (result.reason === "taken") {
-      setSlotTaken(true);
+    setStep(procedure ? "schedule" : "service");
+  }
+
+  function switchSpecialist(id: string) {
+    if (id === specialist) return;
+    setSpecialist(id);
+    setSelectedDate(null);
+    setSelectedTime(null);
+    setSlotTaken(false);
+  }
+
+  function chooseService(next: string) {
+    if (next !== service) setSelectedTime(null);
+    setService(next);
+    setSlotTaken(false);
+  }
+
+  function chooseDate(date: string) {
+    setSelectedDate(date);
+    if (
+      selectedTime &&
+      (isSlotInPast(date, selectedTime) || slotIsBlocked(date, selectedTime, duration, bookings))
+    ) {
       setSelectedTime(null);
-      setStep("schedule");
-      void refreshBooked();
-    } else {
-      setSaveFailed(true);
     }
   }
 
-  const stepIndex = step === "service" ? 1 : step === "schedule" ? 2 : 3;
+  function onConfirm() {
+    setTouched(true);
+    if (!chosen || !selectedDate || !selectedTime || errors.name || errors.phone) return;
+    const result = createBooking({
+      specialistId: chosen.id,
+      specialistName: chosen.name,
+      date: selectedDate,
+      time: selectedTime,
+      duration,
+      service,
+      clientName: name.trim(),
+      clientPhone: phone,
+      dayOfWeek: weekdayFull(parseDateKey(selectedDate)),
+      comment: comment.trim(),
+    });
+    if (!result.ok) {
+      setSlotTaken(true);
+      setSelectedTime(null);
+      setStep("schedule");
+      setBookings(getBookings(chosen.id));
+      return;
+    }
+    // Still inside the click gesture, so the browser allows the new tab.
+    if (bookingMessage) {
+      window.open(whatsappUrl(bookingMessage), "_blank", "noopener,noreferrer");
+    }
+    setBookings(getBookings(chosen.id));
+    setDone(true);
+  }
+
+  const stepIndex = STEPS.indexOf(step) + 1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1.5rem)] max-w-2xl gap-0 overflow-hidden p-0 backdrop-blur-2xl [--module-bg:color-mix(in_oklab,var(--obsidian)_90%,transparent)]">
         <div className="min-w-0 border-b border-hairline px-6 pb-6 pt-7 md:px-8">
           <div className="flex items-center justify-between gap-4 pr-12">
-            <p className="micro text-steel">{done ? "Подтверждение" : `Шаг ${stepIndex} из 3`}</p>
+            <p className="micro text-steel">
+              {done ? "Подтверждение" : `Шаг ${stepIndex} из ${STEPS.length}`}
+            </p>
             {done ? null : (
               <span className="flex gap-1.5" aria-hidden="true">
-                {[1, 2, 3].map((n) => (
+                {STEPS.map((s, i) => (
                   <span
-                    key={n}
+                    key={s}
                     className={cn(
                       "h-1 w-6 rounded-full transition-colors",
-                      n <= stepIndex ? "bg-lumen" : "bg-lumen/15",
+                      i < stepIndex ? "bg-lumen" : "bg-lumen/15",
                     )}
                   />
                 ))}
@@ -161,28 +223,73 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
             {done ? "Заявка успешно отправлена" : STEP_COPY[step].title}
           </DialogTitle>
           <DialogDescription className="mt-3 text-sm text-steel">
-            {done ? "До встречи в клинике!" : STEP_COPY[step].description}
+            {done
+              ? "Администратор подтвердит выбранное время в WhatsApp."
+              : STEP_COPY[step].description}
           </DialogDescription>
         </div>
 
         <div className="min-w-0 px-6 py-7 md:px-8">
-          {done && selectedDate && selectedTime ? (
+          {done && chosen && selectedDate && selectedTime ? (
             <BookingSuccess
+              specialist={chosen.name}
               service={service}
+              duration={duration}
               date={formatLongDate(selectedDate)}
               dayOfWeek={weekdayFull(parseDateKey(selectedDate))}
               time={selectedTime}
               clientName={name.trim()}
+              whatsappHref={bookingMessage ? whatsappUrl(bookingMessage) : clinic.whatsapp}
               onDone={() => onOpenChange(false)}
             />
+          ) : step === "specialist" ? (
+            <div className="space-y-6">
+              <div className="space-y-2">
+                {specialists.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={specialist === s.id}
+                    onClick={() => chooseSpecialist(s.id)}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition-colors",
+                      specialist === s.id ? "lumen" : "slot text-lumen hover:bg-graphite",
+                    )}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{s.name}</span>
+                      <span className="micro mt-1 block opacity-70">
+                        {s.role} · {s.experience}
+                      </span>
+                    </span>
+                    {specialist === s.id ? (
+                      <Check className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" />
+                    )}
+                  </button>
+                ))}
+              </div>
+              {procedure ? (
+                <p className="text-xs leading-relaxed text-steel">
+                  Выбранная процедура: <span className="text-lumen">{procedure}</span>
+                </p>
+              ) : null}
+            </div>
           ) : step === "service" ? (
             <div className="space-y-6">
+              {chosen ? (
+                <div className="slot flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+                  <span className="micro text-steel">Специалист</span>
+                  <span className="text-right text-sm font-semibold">{chosen.name}</span>
+                </div>
+              ) : null}
               <div className="max-h-[46vh] space-y-5 overflow-y-auto pr-1">
                 <ServiceOption
                   title={CONSULTATION}
                   note="30 мин"
                   active={service === CONSULTATION}
-                  onSelect={() => setService(CONSULTATION)}
+                  onSelect={() => chooseService(CONSULTATION)}
                 />
                 {serviceCategories.map((category) => (
                   <div key={category.id}>
@@ -196,55 +303,90 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
                             title={item.name}
                             note={formatDuration(item)}
                             active={service === item.name}
-                            onSelect={() => setService(item.name)}
+                            onSelect={() => chooseService(item.name)}
                           />
                         ))}
                     </div>
                   </div>
                 ))}
               </div>
-              <Button
-                variant="lumen"
-                size="lg"
-                className="w-full"
-                onClick={() => setStep("schedule")}
-              >
-                Выбрать дату и время
-              </Button>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button
+                  variant="slot"
+                  size="lg"
+                  className="sm:w-auto"
+                  onClick={() => setStep("specialist")}
+                >
+                  Назад
+                </Button>
+                <Button
+                  variant="lumen"
+                  size="lg"
+                  className="flex-1"
+                  onClick={() => setStep("schedule")}
+                >
+                  Выбрать дату и время
+                </Button>
+              </div>
             </div>
           ) : step === "schedule" ? (
             <div className="space-y-6">
-              {loadFailed ? (
-                <p role="alert" className="text-sm text-destructive">
-                  Не удалось загрузить расписание. Проверьте соединение и попробуйте ещё раз.
-                </p>
-              ) : null}
               {slotTaken ? (
                 <p role="alert" className="text-sm text-destructive">
                   Увы, это время только что заняли. Выберите другой слот.
                 </p>
               ) : null}
 
-              {loading && !loaded && !loadFailed ? (
-                <p className="text-sm text-steel">Загружаем расписание…</p>
-              ) : (
-                <div className="max-h-[52vh] overflow-y-auto pr-1">
-                  <BookingCalendar
-                    booked={booked}
-                    selectedDate={selectedDate}
-                    selectedTime={selectedTime}
-                    onSelectDate={(date) => {
-                      setSelectedDate(date);
-                      // Drop the time if the newly picked day no longer has it.
-                      const wasTaken = selectedTime && booked.has(`${date} ${selectedTime}`);
-                      const wasPast =
-                        selectedTime && new Date(`${date}T${selectedTime}`).getTime() <= Date.now();
-                      if (wasTaken || wasPast) setSelectedTime(null);
-                    }}
-                    onSelectTime={setSelectedTime}
-                  />
+              <div className="slot space-y-3 rounded-2xl px-5 py-4">
+                <div>
+                  <p className="micro text-steel">Специалист</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {specialists.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-pressed={specialist === s.id}
+                        onClick={() => switchSpecialist(s.id)}
+                        className={cn(
+                          "cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors",
+                          specialist === s.id ? "lumen" : "slot text-steel hover:text-lumen",
+                        )}
+                      >
+                        {s.name.split(" ").slice(0, 2).join(" ")}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+                <div>
+                  <p className="micro text-steel">Процедура</p>
+                  <p className="mt-1 text-sm font-semibold">{service}</p>
+                  <div className="micro mt-1 flex flex-wrap items-center gap-3 text-steel">
+                    <span className="num flex items-center gap-1">
+                      <Timer className="h-3.5 w-3.5" />
+                      {duration} мин
+                    </span>
+                    <span className="num">{price}</span>
+                    <button
+                      type="button"
+                      onClick={() => setStep("service")}
+                      className="cursor-pointer border-b border-steel pb-0.5 transition-colors hover:text-lumen"
+                    >
+                      Изменить
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="max-h-[46vh] overflow-y-auto pr-1">
+                <BookingCalendar
+                  bookings={bookings}
+                  duration={duration}
+                  selectedDate={selectedDate}
+                  selectedTime={selectedTime}
+                  onSelectDate={chooseDate}
+                  onSelectTime={setSelectedTime}
+                />
+              </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
@@ -271,15 +413,12 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
             </div>
           ) : (
             <div className="space-y-5">
-              {saveFailed ? (
-                <p role="alert" className="text-sm text-destructive">
-                  Не удалось сохранить запись. Проверьте соединение и попробуйте ещё раз.
-                </p>
-              ) : null}
               <div className="slot rounded-2xl px-5 py-4">
                 <p className="micro text-steel">Вы записываетесь на</p>
-                <p className="num mt-1 text-sm font-semibold">
-                  {service} — {selectedDate ? formatLongDate(selectedDate) : ""}, {selectedTime}
+                <p className="mt-1 text-sm font-semibold">{service}</p>
+                <p className="num mt-1 text-sm">
+                  {chosen?.name ?? ""} · {selectedDate ? formatLongDate(selectedDate) : ""},{" "}
+                  {selectedTime ? formatTimeRange(selectedTime, duration) : ""}
                 </p>
                 <button
                   type="button"
@@ -337,12 +476,16 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
                 />
               </div>
 
+              <p className="text-xs leading-relaxed text-steel">
+                Запись носит предварительный характер — администратор подтвердит выбранное время в
+                WhatsApp.
+              </p>
+
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
                   variant="slot"
                   size="lg"
                   className="sm:w-auto"
-                  disabled={sending}
                   onClick={() => setStep("schedule")}
                 >
                   Назад
@@ -352,10 +495,9 @@ export function BookingModal({ open, onOpenChange, procedure, initialPhone = "" 
                   variant="lumen"
                   size="lg"
                   className="flex-1"
-                  disabled={sending}
-                  onClick={() => void onConfirm()}
+                  onClick={onConfirm}
                 >
-                  {sending ? "Отправляем…" : "Подтвердить запись"}
+                  Подтвердить запись
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-steel">

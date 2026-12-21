@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { About } from "@/components/site/About";
 import { Contacts } from "@/components/site/Contacts";
 import { Hero } from "@/components/site/Hero";
+import { ServiceExplorer } from "@/components/site/ServiceExplorer";
 import { Services } from "@/components/site/Services";
 import { SiteShell } from "@/components/site/SiteShell";
+import { Specialists } from "@/components/site/Specialists";
 
 const title = "КОЛЛАГЕН — центр эстетической и врачебной косметологии в Хабаровске";
 const description =
@@ -29,6 +31,8 @@ function Index() {
     <SiteShell>
       <Hero />
       <Services />
+      <ServiceExplorer />
+      <Specialists />
       <About />
       <Contacts />
     </SiteShell>

@@ -321,7 +321,28 @@ export const serviceCategories: ServiceCategory[] = [
   },
 ];
 
-export const allProcedureNames: string[] = serviceCategories.flatMap((c) => c.items.map((i) => i.name));
+export type ProcedureEntry = Procedure & {
+  categoryId: string;
+  categoryTitle: string;
+  categoryTags: string[];
+};
+
+/** Every procedure flattened with its category and search tags. */
+export const procedures: ProcedureEntry[] = serviceCategories.flatMap((category) =>
+  category.items.map((item) => ({
+    ...item,
+    categoryId: category.id,
+    categoryTitle: category.title,
+    categoryTags: category.tags,
+  })),
+);
+
+/** Finds a procedure by its exact name (first match wins). */
+export function findProcedure(name: string): ProcedureEntry | undefined {
+  return procedures.find((p) => p.name === name);
+}
+
+export const allProcedureNames: string[] = procedures.map((p) => p.name);
 
 export function formatPrice(p: Procedure): string {
   const value = new Intl.NumberFormat("ru-RU").format(p.price).replace(/\u00a0/g, " ");

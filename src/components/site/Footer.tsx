@@ -6,6 +6,7 @@ import { usePageTransition } from "./transition-context";
 
 const nav = [
   { label: "Услуги и цены", hash: "services" },
+  { label: "Подбор услуг", hash: "explorer" },
   { label: "О клинике", hash: "about" },
   { label: "Контакты", hash: "contacts" },
 ] as const;
