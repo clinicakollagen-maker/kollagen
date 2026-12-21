@@ -46,11 +46,11 @@ export function Specialists() {
               variant="bento"
               className="module overflow-hidden rounded-[32px]"
             >
-              <div className="relative aspect-[4/3] overflow-hidden border-b border-hairline bg-graphite">
+              <div className="relative aspect-[3/4] overflow-hidden border-b border-hairline bg-graphite">
                 <A11yImage
                   src={s.photo}
                   alt={`${s.name} — ${s.role}`}
-                  className="h-full w-full object-cover grayscale"
+                  className="h-full w-full object-cover object-top grayscale"
                   fallback={<Monogram name={s.name} />}
                 />
               </div>
