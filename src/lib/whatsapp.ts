@@ -20,9 +20,8 @@ export function buildBookingMessage(m: BookingMessage): string {
     "",
     `Специалист: ${m.specialistName}`,
     `Процедура: ${m.service}`,
-    `Длительность: ${m.duration} мин`,
     `Дата: ${m.date} (${m.dayOfWeek})`,
-    `Время: ${m.time}–${m.endTime}`,
+    `Время: ${m.time} – ${m.endTime} (${m.duration} мин)`,
     `Имя: ${m.clientName}`,
     `Телефон: ${m.phone}`,
   ].join("\n");

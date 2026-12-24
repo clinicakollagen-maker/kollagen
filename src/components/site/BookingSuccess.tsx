@@ -33,7 +33,6 @@ export function BookingSuccess({
   const rows = [
     { label: "Специалист", value: specialist },
     { label: "Услуга", value: service },
-    { label: "Длительность", value: `${duration} мин` },
     { label: "Дата", value: `${date}, ${dayOfWeek}` },
     { label: "Время", value: formatTimeRange(time, duration) },
     { label: "Имя", value: clientName },

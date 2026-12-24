@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   createBooking,
   getBookedSlots,
+  isSlotInPast,
   slotIsBlocked,
   slotIsTaken,
   storageKey,
   type BookingInput,
 } from "@/lib/booking";
-import { slotEnd, TIME_SLOTS } from "@/lib/schedule";
+import { formatTimeRange, slotEnd, TIME_SLOTS } from "@/lib/schedule";
 import { buildBookingMessage } from "@/lib/whatsapp";
 
 const DATE = "2030-01-15";
@@ -34,6 +35,11 @@ describe("booking schedule", () => {
     expect(TIME_SLOTS[0]).toBe("09:00");
     expect(TIME_SLOTS.at(-1)).toBe("20:30");
     expect(slotEnd("20:30", 30)).toBe("21:00");
+  });
+
+  it("shows the calculated start, end and duration", () => {
+    expect(formatTimeRange("14:00", 90)).toBe("14:00 – 15:30 (90 мин)");
+    expect(formatTimeRange("20:00", 60)).toBe("20:00 – 21:00 (60 мин)");
   });
 
   it("keeps a separate localStorage schedule per specialist", () => {
@@ -62,6 +68,39 @@ describe("booking schedule", () => {
     expect(slotIsBlocked(DATE, "20:30", 60, bookings)).toBe(true);
     expect(slotIsBlocked(DATE, "20:00", 60, bookings)).toBe(false);
   });
+
+  it("ends the day at 21:00 for 30, 60 and 90 minute procedures", () => {
+    // 30 min: 20:30 – 21:00 fits.
+    expect(slotIsBlocked(DATE, "20:30", 30, [])).toBe(false);
+    // 60 min: 20:00 – 21:00 fits, 20:30 would end at 21:30.
+    expect(slotIsBlocked(DATE, "20:00", 60, [])).toBe(false);
+    expect(slotIsBlocked(DATE, "20:30", 60, [])).toBe(true);
+    // 90 min: 19:30 – 21:00 fits, 20:00 and 20:30 would overrun.
+    expect(slotIsBlocked(DATE, "19:30", 90, [])).toBe(false);
+    expect(slotIsBlocked(DATE, "20:00", 90, [])).toBe(true);
+    expect(slotIsBlocked(DATE, "20:30", 90, [])).toBe(true);
+  });
+
+  it("blocks today's slots once their start time has passed", () => {
+    const now = new Date(2030, 0, 15, 14, 7);
+    expect(isSlotInPast(DATE, "14:00", now)).toBe(true);
+    expect(isSlotInPast(DATE, "14:30", now)).toBe(false);
+    expect(isSlotInPast("2030-01-14", "20:00", now)).toBe(true);
+  });
+
+  it("blocks any slot whose interval overlaps an existing appointment", () => {
+    const bookings = [{ id: "b1", ...input, time: "14:00", duration: 90 }];
+
+    // 90-minute booking at 14:00–15:30 blocks every overlapping start,
+    // but a back-to-back interval ending at 14:00 stays free.
+    expect(slotIsTaken(DATE, "13:30", 60, bookings)).toBe(true);
+    expect(slotIsTaken(DATE, "13:00", 90, bookings)).toBe(true);
+    expect(slotIsTaken(DATE, "15:00", 30, bookings)).toBe(true);
+    expect(slotIsTaken(DATE, "13:00", 60, bookings)).toBe(false);
+    expect(slotIsTaken(DATE, "15:30", 30, bookings)).toBe(false);
+    // A different day is untouched.
+    expect(slotIsTaken("2030-01-16", "14:00", 90, bookings)).toBe(false);
+  });
 });
 
 describe("whatsapp handoff", () => {
@@ -80,9 +119,8 @@ describe("whatsapp handoff", () => {
 
     expect(text).toContain("Специалист: Давыденко Юлия Витальевна");
     expect(text).toContain("Процедура: Пилинг Джесснера");
-    expect(text).toContain("Длительность: 60 мин");
     expect(text).toContain("Дата: 15 января 2030 (Вторник)");
-    expect(text).toContain("Время: 10:00–11:00");
+    expect(text).toContain("Время: 10:00 – 11:00 (60 мин)");
     expect(text).toContain("Имя: Анна");
     expect(text).toContain("Телефон: +7 (999) 123-45-67");
     expect(text).not.toContain("telegram");

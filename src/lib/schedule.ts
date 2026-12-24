@@ -23,9 +23,9 @@ export function slotEnd(time: string, duration: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
-/** "14:00–15:30" */
+/** "14:00 – 15:30 (90 мин)" */
 export function formatTimeRange(start: string, duration: number): string {
-  return `${start}–${slotEnd(start, duration)}`;
+  return `${start} – ${slotEnd(start, duration)} (${duration} мин)`;
 }
 
 const WEEKDAY_FULL = [
