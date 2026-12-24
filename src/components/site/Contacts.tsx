@@ -8,8 +8,15 @@ import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const messengers = [
-  { label: "Написать в WhatsApp", href: clinic.whatsapp, icon: MessageCircle, primary: true },
-  { label: "Написать на почту", href: clinic.emailHref, icon: Mail, primary: false },
+  {
+    label: "Написать в WhatsApp",
+    href: clinic.whatsapp,
+    icon: MessageCircle,
+    short: "",
+    primary: true,
+  },
+  { label: "Написать в MAX", href: clinic.maxLink, icon: null, short: "MAX", primary: false },
+  { label: "Написать на почту", href: clinic.emailHref, icon: Mail, short: "", primary: false },
 ];
 
 export function Contacts() {
@@ -21,9 +28,7 @@ export function Contacts() {
         <div className="mt-12 grid gap-3 lg:grid-cols-12">
           <Reveal className="module flex flex-col justify-between gap-8 rounded-[32px] p-6 md:p-8 lg:col-span-5">
             <div className="micro flex items-center justify-between text-steel">
-              <span className="flex items-center gap-2"> На связи
-              </span>
-              
+              <span className="flex items-center gap-2"> На связи</span>
             </div>
 
             <dl className="space-y-3">
@@ -44,7 +49,10 @@ export function Contacts() {
                   <Phone className="h-3.5 w-3.5" /> Телефон
                 </dt>
                 <dd className="mt-3">
-                  <a href={clinic.phoneHref} className="num text-2xl font-medium transition-opacity hover:opacity-70 md:text-3xl">
+                  <a
+                    href={clinic.phoneHref}
+                    className="num text-2xl font-medium transition-opacity hover:opacity-70 md:text-3xl"
+                  >
                     {clinic.phone}
                   </a>
                 </dd>
@@ -57,14 +65,18 @@ export function Contacts() {
                   key={m.label}
                   href={m.href}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={cn(
                     "group flex h-14 items-center justify-between rounded-full px-6 text-sm font-semibold transition-colors",
                     m.primary ? "lumen" : "slot text-lumen/85 hover:text-lumen",
                   )}
                 >
                   <span className="flex items-center gap-3">
-                    {m.icon ? <m.icon className="h-4 w-4" /> : <span className="num w-4 text-center text-xs font-semibold">VK</span>}
+                    {m.icon ? (
+                      <m.icon className="h-4 w-4" />
+                    ) : (
+                      <span className="num w-4 text-center text-[10px] font-bold">{m.short}</span>
+                    )}
                     {m.label}
                   </span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

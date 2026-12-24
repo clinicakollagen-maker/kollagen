@@ -224,7 +224,7 @@ export function BookingModal({
           </DialogTitle>
           <DialogDescription className="mt-3 text-sm text-steel">
             {done
-              ? "Администратор подтвердит выбранное время в WhatsApp."
+              ? "Администратор подтвердит выбранное время в WhatsApp или MAX."
               : STEP_COPY[step].description}
           </DialogDescription>
         </div>
@@ -240,6 +240,7 @@ export function BookingModal({
               time={selectedTime}
               clientName={name.trim()}
               whatsappHref={bookingMessage ? whatsappUrl(bookingMessage) : clinic.whatsapp}
+              message={bookingMessage ?? ""}
               onDone={() => onOpenChange(false)}
             />
           ) : step === "specialist" ? (

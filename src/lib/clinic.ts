@@ -9,6 +9,7 @@ export const clinic = {
   phone: "+7 (909) 802-38-38",
   phoneHref: "tel:+79098023838",
   whatsapp: "https://wa.me/79098023838",
+  maxLink: "https://max.ru/u/f9LHodD0cOL4z84RC8wTwi7PEM3c-tef-gurxUAI4nB9yUhfggTlVEr7cho",
   email: "kollagen.09@gmail.com",
   emailHref: "mailto:kollagen.09@gmail.com",
   startHour: 9,

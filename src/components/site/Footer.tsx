@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { clinic, legalLine } from "@/lib/clinic";
 
+import { MessengerLinks } from "./MessengerLinks";
 import { usePageTransition } from "./transition-context";
 
 const nav = [
@@ -71,6 +72,7 @@ export function Footer() {
               >
                 {clinic.phone}
               </a>
+              <MessengerLinks />
               <p className="text-sm text-steel">{clinic.address}</p>
               <p className="num text-xs text-steel">{clinic.hours}</p>
             </div>

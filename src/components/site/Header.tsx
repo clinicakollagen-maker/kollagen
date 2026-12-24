@@ -7,6 +7,7 @@ import { clinic } from "@/lib/clinic";
 
 import { useA11y } from "./a11y-context";
 import { useBooking } from "./booking-context";
+import { MessengerLinks } from "./MessengerLinks";
 
 const nav = [
   { label: "Услуги и цены", hash: "services" },
@@ -63,6 +64,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <MessengerLinks className="mr-1 hidden lg:flex" />
           <button
             type="button"
             onClick={toggleA11y}
@@ -121,6 +123,7 @@ export function Header() {
           >
             Записаться
           </Button>
+          <MessengerLinks className="mt-1 justify-center" />
           <button
             type="button"
             onClick={() => {

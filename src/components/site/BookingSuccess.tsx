@@ -1,6 +1,8 @@
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, MessageCircle, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { clinic } from "@/lib/clinic";
 import { formatTimeRange } from "@/lib/schedule";
 
 type Props = {
@@ -12,6 +14,8 @@ type Props = {
   time: string;
   clientName: string;
   whatsappHref: string;
+  /** Plain-text booking summary, copied for the MAX handoff. */
+  message: string;
   onDone: () => void;
 };
 
@@ -28,8 +32,35 @@ export function BookingSuccess({
   time,
   clientName,
   whatsappHref,
+  message,
   onDone,
 }: Props) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  /** MAX has no prefill URL, so the summary is copied and the chat opens. */
+  async function copySummary() {
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = message;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      document.body.removeChild(area);
+    }
+    setCopied(true);
+  }
+
   const rows = [
     { label: "Специалист", value: specialist },
     { label: "Услуга", value: service },
@@ -76,15 +107,41 @@ export function BookingSuccess({
 
       <div className="flex flex-col gap-2">
         <Button asChild variant="lumen" size="lg" className="w-full">
-          <a href={whatsappHref} target="_blank" rel="noreferrer">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
             <MessageCircle />
-            Открыть WhatsApp
+            Отправить в WhatsApp
             <ArrowUpRight />
           </a>
         </Button>
-        <Button variant="slot" size="lg" className="w-full" onClick={onDone}>
-          Готово
+        <Button asChild variant="slot" size="lg" className="w-full">
+          <a
+            href={clinic.maxLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              void copySummary();
+            }}
+          >
+            <Send />
+            Отправить в MAX
+            <ArrowUpRight />
+          </a>
         </Button>
+        {copied ? (
+          <p
+            role="status"
+            className="rounded-2xl border border-hairline bg-graphite px-4 py-3 text-center text-xs font-medium"
+          >
+            Текст заявки скопирован — вставьте в чат
+          </p>
+        ) : null}
+        <button
+          type="button"
+          onClick={onDone}
+          className="self-center text-sm text-steel underline-offset-4 transition-colors hover:text-lumen hover:underline"
+        >
+          Готово
+        </button>
       </div>
     </div>
   );
