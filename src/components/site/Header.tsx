@@ -37,7 +37,6 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const [brand, ...rest] = clinic.name.split(" ");
 
   return (
     <header
@@ -45,9 +44,15 @@ export function Header() {
       data-hidden={menuOpen ? false : hidden}
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-[22px] bg-obsidian pl-5 pr-2 text-lumen md:h-[72px] md:rounded-[24px] md:pl-7">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="text-base font-extrabold tracking-[0.14em] md:text-lg">{brand}</span>
-          <span className="micro hidden text-steel lg:inline">{rest.join(" ")}</span>
+        <Link to="/" className="flex items-center">
+          {/* White lockup on a transparent background, so it sits on the dark bar. */}
+          <img
+            src="/images/logo-white.png"
+            alt={clinic.name}
+            width={247}
+            height={56}
+            className="h-8 w-auto md:h-9"
+          />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
