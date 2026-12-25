@@ -3,7 +3,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { ArrowUpRight, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { formatPrice, serviceCategories } from "@/lib/clinic";
+import { formatDuration, formatPrice, serviceCategories } from "@/lib/clinic";
 
 import { useBooking } from "./booking-context";
 import { Reveal } from "./Reveal";
@@ -25,12 +25,7 @@ export function Services() {
         />
 
         <TabsPrimitive.Root value={active} onValueChange={setActive} className="mt-12">
-          <div data-native-scroll className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
-            <TabsPrimitive.List
-              aria-label="Категории услуг"
-              className="grid min-w-[640px] gap-1.5 md:min-w-0 md:grid-flow-col md:justify-start"
-              style={{ gridTemplateColumns: `repeat(${serviceCategories.length}, minmax(0, 1fr))` }}
-            >
+          <TabsPrimitive.List aria-label="Категории услуг" className="flex flex-wrap gap-1.5">
               {serviceCategories.map((c) => (
                 <TabsPrimitive.Trigger
                   key={c.id}
@@ -42,8 +37,7 @@ export function Services() {
                   </span>
                 </TabsPrimitive.Trigger>
               ))}
-            </TabsPrimitive.List>
-          </div>
+          </TabsPrimitive.List>
 
           {serviceCategories.map((c) => (
             <TabsPrimitive.Content key={c.id} value={c.id} className="mt-6 focus-visible:outline-none">
@@ -63,7 +57,7 @@ export function Services() {
                       <div className="col-span-5 md:col-span-2">
                         <span className="num micro flex items-center gap-2 text-steel">
                           <Timer className="h-3.5 w-3.5" />
-                          {item.duration}
+                          {formatDuration(item)}
                         </span>
                       </div>
                       <p className="num col-span-7 text-right text-xl font-medium md:col-span-2 md:text-2xl">

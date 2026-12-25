@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { clinic } from "@/lib/clinic";
 import { submitLead } from "@/lib/leads";
 import { nameError, phoneError } from "@/lib/phone";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { PhoneInput } from "./PhoneInput";
 import { SuccessState } from "./SuccessState";
 
-const methods = ["Звонок", "Telegram", "WhatsApp"] as const;
+const methods = ["Звонок", "MAX", "WhatsApp"] as const;
 
 export function CallbackForm() {
   const [name, setName] = useState("");
@@ -26,6 +27,10 @@ export function CallbackForm() {
     e.preventDefault();
     setTouched({ name: true, phone: true });
     if (errors.name || errors.phone) return;
+    // MAX has no prefill URL, so the chat opens right here, inside the gesture.
+    if (method === "MAX") {
+      window.open(clinic.maxLink, "_blank", "noopener,noreferrer");
+    }
     setSending(true);
     await submitLead({ source: "callback", name, phone, contactMethod: method });
     setSending(false);
@@ -47,16 +52,16 @@ export function CallbackForm() {
         <form onSubmit={onSubmit} noValidate className="space-y-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="micro flex items-center gap-2 text-steel"> Обратная связь
-              </p>
+              <p className="micro flex items-center gap-2 text-steel"> Обратная связь</p>
               <h3 className="display mt-4 text-4xl md:text-5xl">Перезвоним вам</h3>
             </div>
-            
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
-              <label htmlFor="cb-name" className="micro text-steel">Имя</label>
+              <label htmlFor="cb-name" className="micro text-steel">
+                Имя
+              </label>
               <input
                 id="cb-name"
                 className="field"
@@ -73,7 +78,9 @@ export function CallbackForm() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="cb-phone" className="micro text-steel">Телефон</label>
+              <label htmlFor="cb-phone" className="micro text-steel">
+                Телефон
+              </label>
               <PhoneInput
                 id="cb-phone"
                 value={phone}

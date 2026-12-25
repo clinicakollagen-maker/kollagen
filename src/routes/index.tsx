@@ -3,12 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { About } from "@/components/site/About";
 import { Contacts } from "@/components/site/Contacts";
 import { Hero } from "@/components/site/Hero";
+import { ServiceExplorer } from "@/components/site/ServiceExplorer";
 import { Services } from "@/components/site/Services";
 import { SiteShell } from "@/components/site/SiteShell";
+import { Specialists } from "@/components/site/Specialists";
 
-const title = "AESTHETICA CLINIC — эстетическая косметология в Москве";
+const title = "КОЛЛАГЕН — центр эстетической и врачебной косметологии в Хабаровске";
 const description =
-  "Инъекционная и аппаратная косметология, уход и контурная пластика. Врачи с опытом от 8 лет, оригинальные препараты, прозрачные цены.";
+  "Инъекционная и аппаратная косметология, чистки, пилинги и контурная пластика. Врачи с опытом от 12 лет, оригинальные препараты, прозрачные цены.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +31,8 @@ function Index() {
     <SiteShell>
       <Hero />
       <Services />
+      <ServiceExplorer />
+      <Specialists />
       <About />
       <Contacts />
     </SiteShell>

@@ -1,47 +1,140 @@
-/** Confirmation with animated checkmark shown after a booking is confirmed. */
-export function BookingSuccess({
-  service,
-  date,
-  time,
-  onReset,
-}: {
+import { useEffect, useState } from "react";
+import { ArrowUpRight, MessageCircle, Send } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/clipboard";
+import { clinic } from "@/lib/clinic";
+import { formatTimeRange } from "@/lib/schedule";
+
+type Props = {
+  specialist: string;
   service: string;
+  duration: number;
   date: string;
+  dayOfWeek: string;
   time: string;
-  onReset?: () => void;
-}) {
+  clientName: string;
+  whatsappHref: string;
+  /** Plain-text booking summary, copied for the MAX handoff. */
+  message: string;
+  /** True when the visitor already picked MAX on the confirmation step. */
+  initialCopied?: boolean;
+  onDone: () => void;
+};
+
+/**
+ * Post-booking confirmation: the ring and checkmark draw themselves in with
+ * stroke-dashoffset (CSS), followed by a summary and the WhatsApp handoff.
+ */
+export function BookingSuccess({
+  specialist,
+  service,
+  duration,
+  date,
+  dayOfWeek,
+  time,
+  clientName,
+  whatsappHref,
+  message,
+  initialCopied = false,
+  onDone,
+}: Props) {
+  const [copied, setCopied] = useState(initialCopied);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  /** MAX has no prefill URL, so the summary is copied and the chat opens. */
+  async function copySummary() {
+    await copyText(message);
+    setCopied(true);
+  }
+
+  const rows = [
+    { label: "Специалист", value: specialist },
+    { label: "Услуга", value: service },
+    { label: "Дата", value: `${date}, ${dayOfWeek}` },
+    { label: "Время", value: formatTimeRange(time, duration) },
+    { label: "Имя", value: clientName },
+  ];
+
   return (
-    <div role="status" className="flex flex-col items-start gap-5">
-      <span className="lumen relative flex h-14 w-14 items-center justify-center rounded-2xl">
-        <svg
-          className="h-7 w-7 text-[oklch(0.09_0_0)]"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path className="booking-check-path" d="M4 12.5l5 5L20 6.5" />
+    <div role="status" className="booking-success flex flex-col gap-6">
+      <span className="flex h-16 w-16 items-center justify-center">
+        <svg viewBox="0 0 56 56" className="h-16 w-16" aria-hidden="true" fill="none">
+          <circle
+            className="booking-check-ring"
+            cx="28"
+            cy="28"
+            r="26"
+            stroke="oklch(0.78 0.15 165)"
+            strokeWidth="2"
+          />
+          <path
+            className="booking-check-path"
+            d="M17 29l7.5 7.5L39 21"
+            stroke="#ffffff"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </span>
-      <div>
-        <p className="display text-3xl md:text-4xl">Всё готово! Вы записаны</p>
-        <p className="mt-3 text-sm leading-relaxed text-steel">
-          {service} — {date}, {time}. Мы ждём вас по адресу из раздела «Контакты». Если планы
-          изменятся, просто позвоните нам.
-        </p>
-      </div>
-      {onReset ? (
+
+      <p className="text-sm leading-relaxed text-steel">
+        Если чат не открылся — напишите нам по кнопке ниже.
+      </p>
+
+      <dl className="slot space-y-3 rounded-2xl px-5 py-4">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-baseline justify-between gap-6">
+            <dt className="micro shrink-0 text-steel">{row.label}</dt>
+            <dd className="text-right text-sm font-medium">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="flex flex-col gap-2">
+        <Button asChild variant="lumen" size="lg" className="w-full">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            <MessageCircle />
+            Отправить в WhatsApp
+            <ArrowUpRight />
+          </a>
+        </Button>
+        <Button asChild variant="slot" size="lg" className="w-full">
+          <a
+            href={clinic.maxLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              void copySummary();
+            }}
+          >
+            <Send />
+            Отправить в MAX
+            <ArrowUpRight />
+          </a>
+        </Button>
+        {copied ? (
+          <p
+            role="status"
+            className="rounded-2xl border border-hairline bg-graphite px-4 py-3 text-center text-xs font-medium"
+          >
+            Текст заявки скопирован — вставьте в чат
+          </p>
+        ) : null}
         <button
           type="button"
-          onClick={onReset}
-          className="micro cursor-pointer border-b border-steel pb-1 text-steel transition-colors hover:text-lumen"
+          onClick={onDone}
+          className="self-center text-sm text-steel underline-offset-4 transition-colors hover:text-lumen hover:underline"
         >
-          Записаться ещё раз
+          Готово
         </button>
-      ) : null}
+      </div>
     </div>
   );
 }

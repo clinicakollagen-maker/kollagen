@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Eye, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { clinic } from "@/lib/clinic";
 
+import { useA11y } from "./a11y-context";
 import { useBooking } from "./booking-context";
+import { MessengerLinks } from "./MessengerLinks";
 
 const nav = [
   { label: "Услуги и цены", hash: "services" },
+  { label: "Подбор услуг", hash: "explorer" },
   { label: "О клинике", hash: "about" },
   { label: "Контакты", hash: "contacts" },
 ] as const;
 
 export function Header() {
   const { openBooking } = useBooking();
+  const { active: a11yActive, toggle: toggleA11y } = useA11y();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -33,7 +37,6 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const [brand, ...rest] = clinic.name.split(" ");
 
   return (
     <header
@@ -41,9 +44,15 @@ export function Header() {
       data-hidden={menuOpen ? false : hidden}
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-[22px] bg-obsidian pl-5 pr-2 text-lumen md:h-[72px] md:rounded-[24px] md:pl-7">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="text-base font-extrabold tracking-[0.14em] md:text-lg">{brand}</span>
-          <span className="micro hidden text-steel sm:inline">{rest.join(" ")}</span>
+        <Link to="/" className="flex items-center">
+          {/* White lockup on a transparent background, so it sits on the dark bar. */}
+          <img
+            src="/images/logo-white.png"
+            alt={clinic.name}
+            width={247}
+            height={56}
+            className="h-8 w-auto md:h-9"
+          />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -52,7 +61,7 @@ export function Header() {
               key={item.hash}
               to="/"
               hash={item.hash}
-              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
+              className="flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
             >
               {item.label}
             </Link>
@@ -60,7 +69,24 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button variant="lumen" className="hidden h-12 sm:inline-flex" onClick={() => openBooking()}>
+          <button
+            type="button"
+            onClick={toggleA11y}
+            aria-pressed={a11yActive}
+            aria-label={a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+            title={a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+            className="slot flex h-12 shrink-0 items-center gap-2 rounded-2xl px-3 text-xs font-semibold text-lumen transition-colors hover:bg-graphite focus-visible:ring-2 focus-visible:ring-lumen focus-visible:outline-none lg:px-4"
+          >
+            <Eye className="h-4 w-4 shrink-0" />
+            <span className="hidden whitespace-nowrap lg:inline">
+              {a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+            </span>
+          </button>
+          <Button
+            variant="lumen"
+            className="hidden h-12 sm:inline-flex"
+            onClick={() => openBooking()}
+          >
             Записаться
           </Button>
           <button
@@ -101,6 +127,19 @@ export function Header() {
           >
             Записаться
           </Button>
+          <MessengerLinks className="mt-1 justify-center" />
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              toggleA11y();
+            }}
+            aria-pressed={a11yActive}
+            className="slot mt-1 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-semibold"
+          >
+            <Eye className="h-4 w-4" />
+            {a11yActive ? "Обычная версия" : "Версия для слабовидящих"}
+          </button>
         </div>
       ) : null}
     </header>

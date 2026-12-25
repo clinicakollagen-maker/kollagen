@@ -9,7 +9,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AESTHETICA — flat architectural minimalism. Strictly black, white, neutral grays.
+ * КОЛЛАГЕН — flat architectural minimalism. Strictly black, white, neutral grays.
  * canvas #FAFAFA, near-black cards #111, hairline borders, no shadows, no glows.
  */
 
@@ -191,7 +191,9 @@
 @utility lumen {
   background-color: var(--lumen);
   color: var(--lumen-foreground);
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
   &:hover {
     background-color: oklch(0.92 0 0);
   }
@@ -260,14 +262,12 @@
   }
 }
 
-/* Custom circle cursor (desktop, pointer: fine only) */
+/* Custom circle cursor (desktop, pointer: fine only). Position and hover scale
+   are written into one transform by JS, so the shape stays a perfect circle. */
 .morph-cursor {
   position: fixed;
   z-index: 100;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
@@ -276,38 +276,70 @@
   border: none;
   border-radius: 9999px;
   opacity: 0;
-  transition:
-    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    margin 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 .morph-cursor[data-visible="true"] {
   opacity: 1;
 }
-.morph-cursor[data-hovering="true"] {
-  width: 76px;
-  height: 34px;
-  margin: -17px 0 0 -38px;
-}
-.morph-cursor-pill {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  /* Black here inverts to white on dark sections and stays readable on the
-     white circle over light sections, because the parent blends difference. */
-  color: #000000;
+
+/* Page-transition reveal: a pure black square sitting dead centre that scales
+   up until it covers the viewport, then shrinks back into the centre and fades.
+   Sized well past the viewport so its rounded corners stay off-screen while it
+   covers. Empty by design — no text, icons or spinners. */
+.reveal-curtain {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 120vmax;
+  height: 120vmax;
+  z-index: 100;
+  background-color: #000000;
+  border-radius: 40px;
   opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.25s ease 0.08s,
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-  user-select: none;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform, opacity;
 }
-.morph-cursor[data-hovering="true"] .morph-cursor-pill {
+.reveal-curtain[data-phase="enter"] {
+  visibility: visible;
   opacity: 1;
-  transform: translateY(0);
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(0);
+}
+.reveal-curtain[data-phase="cover"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 600ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+.reveal-curtain[data-phase="exit"] {
+  visibility: visible;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition:
+    transform 500ms cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 250ms ease 250ms,
+    visibility 0s linear 500ms;
+}
+/* Motion-sensitive users: a plain fade in and out, no scale reveal. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-curtain[data-phase="enter"] {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+  .reveal-curtain[data-phase="cover"] {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    transition: opacity 300ms ease;
+  }
+  .reveal-curtain[data-phase="exit"] {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
 }
 
 /* Auto-hiding navbar: scrolls out of view on scroll-down */
@@ -350,19 +382,229 @@
   }
 }
 
-/* Animated checkmark draw-in for the booking confirmation */
+/* Booking confirmation: the ring and checkmark draw themselves in. */
+.booking-check-ring {
+  stroke-dasharray: 164;
+  stroke-dashoffset: 164;
+  animation: booking-check-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
 .booking-check-path {
-  stroke-dasharray: 30;
-  stroke-dashoffset: 30;
-  animation: booking-check-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: booking-check-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards;
 }
 @keyframes booking-check-draw {
   to {
     stroke-dashoffset: 0;
   }
 }
+.booking-success {
+  animation: booking-success-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes booking-success-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking-check-ring,
+  .booking-check-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .booking-success {
+    animation: none;
+  }
+}
 
 /* Desaturated map */
 @utility map-mono {
   filter: grayscale(1) invert(0.92) contrast(0.9) brightness(0.95);
+}
+
+/* ---------------------------------------------------------------------------
+   «Версия для слабовидящих» — ГОСТ Р 52872-2019.
+   A11yProvider writes data attributes on <html>; the rules below are unlayered
+   on purpose, so they outrank Tailwind utilities without a wall of !important.
+   --------------------------------------------------------------------------- */
+
+/* Height of the sticky control panel, measured by AccessibilityBar. */
+:root {
+  --a11y-bar-h: 0px;
+}
+
+/* Font size: text grows, geometry does not. Scaling the root font size grows
+   type, while --spacing is divided by the same factor so paddings, gaps and
+   fixed control sizes keep their pixel values and no layout can be pushed
+   apart by enlarged text. */
+html[data-a11y-font="medium"] {
+  font-size: 130%;
+  --spacing: calc(0.25rem / 1.3);
+}
+html[data-a11y-font="large"] {
+  font-size: 160%;
+  --spacing: calc(0.25rem / 1.6);
+}
+
+/* Long display words at 160% on a phone: hyphenate them instead of pushing the
+   layout sideways. Hyphenation points also shrink the min-content width, so a
+   column holding a headline can no longer grow past the screen. */
+html[data-a11y="on"] .display {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* Buttons and links keep their 48px shape but wrap and grow taller instead of
+   pushing a wide nowrap label off a phone screen. */
+html[data-a11y="on"] :is(button, a)[class~="h-12"] {
+  height: auto;
+  min-height: calc(var(--spacing) * 12);
+  padding-block: calc(var(--spacing) * 3);
+  white-space: normal;
+  text-align: center;
+}
+
+/* --- Colour schemes: pure black and white, no grays ----------------------- */
+
+/* Ч/Б — белый фон, чёрный текст. */
+html[data-a11y="on"][data-a11y-theme="bw"] {
+  --canvas: #ffffff;
+  --void: #000000;
+  --obsidian: #000000;
+  --graphite: #000000;
+  --slot: #000000;
+  --steel: #ffffff;
+  --lumen: #ffffff;
+  --lumen-foreground: #000000;
+  --hairline: #ffffff;
+
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #000000;
+  --popover-foreground: #ffffff;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #000000;
+  --secondary-foreground: #ffffff;
+  --muted: #ffffff;
+  --muted-foreground: #000000;
+  --accent: #000000;
+  --accent-foreground: #ffffff;
+  --border: #000000;
+  --border-dark: #ffffff;
+  --input: #000000;
+  --ring: #ffffff;
+}
+
+/* Инверсия — чёрный фон, белый текст. */
+html[data-a11y="on"][data-a11y-theme="inverse"] {
+  --canvas: #000000;
+  --void: #000000;
+  --obsidian: #000000;
+  --graphite: #000000;
+  --slot: #000000;
+  --steel: #ffffff;
+  --lumen: #ffffff;
+  --lumen-foreground: #000000;
+  --hairline: #ffffff;
+
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #000000;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #000000;
+  --secondary-foreground: #ffffff;
+  --muted: #000000;
+  --muted-foreground: #ffffff;
+  --accent: #000000;
+  --accent-foreground: #ffffff;
+  --border: #ffffff;
+  --border-dark: #ffffff;
+  --input: #000000;
+  --ring: #ffffff;
+}
+
+/* Ж/Ч — чёрный фон, жёлтый текст. */
+html[data-a11y="on"][data-a11y-theme="yellow"] {
+  --canvas: #000000;
+  --void: #000000;
+  --obsidian: #000000;
+  --graphite: #000000;
+  --slot: #000000;
+  --steel: #ffff00;
+  --lumen: #ffff00;
+  --lumen-foreground: #000000;
+  --hairline: #ffff00;
+
+  --background: #000000;
+  --foreground: #ffff00;
+  --card: #000000;
+  --card-foreground: #ffff00;
+  --popover: #000000;
+  --popover-foreground: #ffff00;
+  --primary: #ffff00;
+  --primary-foreground: #000000;
+  --secondary: #000000;
+  --secondary-foreground: #ffff00;
+  --muted: #000000;
+  --muted-foreground: #ffff00;
+  --accent: #000000;
+  --accent-foreground: #ffff00;
+  --border: #ffff00;
+  --border-dark: #ffff00;
+  --input: #000000;
+  --ring: #ffff00;
+}
+
+/* --- Images off: photos give way to their alt text ------------------------ */
+html[data-a11y-images="off"] img {
+  display: none !important;
+}
+
+/* --- Letter spacing / line height ---------------------------------------- */
+html[data-a11y="on"][data-a11y-spacing="wide"] body {
+  letter-spacing: 0.08em;
+}
+html[data-a11y="on"][data-a11y-spacing="wide"]
+  :is(p, li, dt, dd, blockquote, label, td, th, a, button, span, input, textarea, select) {
+  letter-spacing: 0.08em;
+}
+html[data-a11y="on"][data-a11y-spacing="wide"] :is(p, li, dd, blockquote, label) {
+  line-height: 1.8;
+}
+
+/* --- Layout: the panel sits above the auto-hiding navbar ------------------ */
+html[data-a11y="on"] {
+  scroll-padding-top: calc(6.5rem + var(--a11y-bar-h));
+}
+html[data-a11y="on"] .site-header {
+  top: var(--a11y-bar-h);
+}
+
+/* --- Readability: the blend-mode cursor and the hidden system pointer are
+       the opposite of accessible, so the mode restores the native cursor. --- */
+html[data-a11y="on"] .morph-cursor {
+  display: none !important;
+}
+html[data-a11y="on"],
+html[data-a11y="on"] body,
+html[data-a11y="on"] label {
+  cursor: auto !important;
+}
+html[data-a11y="on"] :is(a, button, [role="button"], select, summary) {
+  cursor: pointer !important;
+}
+html[data-a11y="on"] :is(input, textarea) {
+  cursor: text !important;
 }

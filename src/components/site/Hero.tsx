@@ -4,26 +4,24 @@ import { ArrowRight } from "lucide-react";
 import heroPortrait from "@/assets/hero-portrait.jpg";
 import { Button } from "@/components/ui/button";
 import { clinic } from "@/lib/clinic";
-import { submitLead } from "@/lib/leads";
 import { phoneError } from "@/lib/phone";
 
+import { A11yImage } from "./A11yImage";
+import { useBooking } from "./booking-context";
 import { PhoneInput } from "./PhoneInput";
 
 export function Hero() {
+  const { openBooking } = useBooking();
   const [phone, setPhone] = useState("");
   const [touched, setTouched] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
   const error = phoneError(phone);
 
-  async function onSubmit(e: FormEvent) {
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
     if (error) return;
-    setSending(true);
-    await submitLead({ source: "hero", phone });
-    setSending(false);
-    setDone(true);
+    // Hand the typed number to the booking flow, which collects the rest.
+    openBooking(undefined, phone);
   }
 
   return (
@@ -31,14 +29,14 @@ export function Hero() {
       <div className="mx-auto grid max-w-[1440px] gap-3 lg:grid-cols-12">
         <div className="module relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6 sm:p-8 md:rounded-[36px] md:p-12 lg:col-span-7 lg:min-h-[calc(100svh-7.5rem)]">
           <div className="relative">
-            <p className="micro animate-rise text-steel">
-              Клиника эстетической медицины · Москва
-            </p>
+            <p className="micro animate-rise text-steel">{clinic.tagline}</p>
 
             <h1 className="display mt-5 text-[clamp(2.6rem,6.2vw,6.5rem)]">
               <span className="block animate-rise [animation-delay:120ms]">Эстетическая</span>
               <span className="block animate-rise [animation-delay:200ms]">косметология</span>
-              <span className="block animate-rise text-steel [animation-delay:280ms]">нового поколения</span>
+              <span className="block animate-rise text-steel [animation-delay:280ms]">
+                нового поколения
+              </span>
             </h1>
 
             <p className="mt-8 max-w-xl animate-rise text-base leading-relaxed text-steel [animation-delay:400ms] md:text-lg">
@@ -48,59 +46,47 @@ export function Hero() {
           </div>
 
           <div className="relative mt-12 animate-rise [animation-delay:520ms]">
-            {done ? (
-              <div role="status" className="slot max-w-xl rounded-[22px] p-6">
-                <p className="micro flex items-center gap-2 text-steel">Заявка отправлена
-                </p>
-                <p className="display mt-3 text-3xl">Заявка принята!</p>
-                <p className="mt-2 text-sm text-steel">
-                  Мы скоро свяжемся с вами — обычно в течение 10 минут.
-                </p>
+            <form onSubmit={onSubmit} noValidate className="max-w-xl">
+              <label htmlFor="hero-phone" className="micro mb-3 flex items-center gap-2">
+                Бесплатная консультация
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <PhoneInput
+                  id="hero-phone"
+                  value={phone}
+                  onValueChange={setPhone}
+                  aria-invalid={touched && !!error}
+                  className="sm:flex-1"
+                />
+                <Button type="submit" variant="lumen" size="lg" className="shrink-0">
+                  Записаться на консультацию
+                  <ArrowRight />
+                </Button>
               </div>
-            ) : (
-              <form onSubmit={onSubmit} noValidate className="max-w-xl">
-                <label htmlFor="hero-phone" className="micro mb-3 flex items-center gap-2">
-                  Бесплатная консультация
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <PhoneInput
-                    id="hero-phone"
-                    value={phone}
-                    onValueChange={setPhone}
-                    aria-invalid={touched && !!error}
-                    className="sm:flex-1"
-                  />
-                  <Button type="submit" variant="lumen" size="lg" disabled={sending} className="shrink-0">
-                    {sending ? "Отправляем…" : "Записаться на консультацию"}
-                    <ArrowRight />
-                  </Button>
-                </div>
-                <p className="mt-3 text-xs text-steel">
-                  {touched && error ? (
-                    <span className="text-destructive">{error}</span>
-                  ) : (
-                    "Перезвоним в течение 10 минут"
-                  )}
-                </p>
-              </form>
-            )}
+              <p className="mt-3 text-xs text-steel">
+                {touched && error ? (
+                  <span className="text-destructive">{error}</span>
+                ) : (
+                  "Перезвоним в течение 10 минут"
+                )}
+              </p>
+            </form>
 
             <div className="micro mt-10 flex items-center justify-between gap-4 border-t border-hairline pt-5 text-steel">
               <span>Сертифицированные препараты · 100% стерильность</span>
-              
             </div>
           </div>
         </div>
 
         <div className="module relative min-h-[460px] overflow-hidden rounded-[32px] md:rounded-[36px] lg:col-span-5">
           <div className="absolute inset-2 overflow-hidden rounded-[26px] md:rounded-[30px]">
-            <img
+            <A11yImage
               src={heroPortrait}
               alt="Чёрно-белый портрет девушки с ухоженной кожей"
               className="absolute inset-0 h-full w-full animate-in fade-in object-cover object-[30%_center] grayscale duration-1000"
             />
             <div className="module absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-[20px] px-5 py-4 backdrop-blur-md [--module-bg:color-mix(in_oklab,var(--obsidian)_80%,transparent)]">
-              <span className="micro text-steel">Москва</span>
+              <span className="micro text-steel">{clinic.city}</span>
               <span className="num text-right text-xs text-lumen">{clinic.hours}</span>
             </div>
           </div>
