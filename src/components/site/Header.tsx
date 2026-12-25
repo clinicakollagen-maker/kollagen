@@ -56,7 +56,7 @@ export function Header() {
               key={item.hash}
               to="/"
               hash={item.hash}
-              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
+              className="flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm text-steel transition-colors hover:bg-graphite hover:text-lumen"
             >
               {item.label}
             </Link>
@@ -64,7 +64,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <MessengerLinks className="mr-1 hidden lg:flex" />
           <button
             type="button"
             onClick={toggleA11y}

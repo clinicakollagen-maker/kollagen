@@ -1,4 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Unit tests cover the static-site fallback; the Supabase path is exercised
+// against the real database in the preview.
+vi.mock("@/lib/supabase", () => ({ supabase: null }));
 
 import {
   createBooking,
@@ -42,17 +46,17 @@ describe("booking schedule", () => {
     expect(formatTimeRange("20:00", 60)).toBe("20:00 – 21:00 (60 мин)");
   });
 
-  it("keeps a separate localStorage schedule per specialist", () => {
-    expect(createBooking(input).ok).toBe(true);
+  it("keeps a separate localStorage schedule per specialist", async () => {
+    expect((await createBooking(input)).ok).toBe(true);
 
-    expect(getBookedSlots("davydenko").has(`${DATE} 10:00`)).toBe(true);
-    expect(getBookedSlots("svyatova").size).toBe(0);
+    expect((await getBookedSlots("davydenko")).has(`${DATE} 10:00`)).toBe(true);
+    expect((await getBookedSlots("svyatova")).size).toBe(0);
     expect(window.localStorage.getItem(storageKey("davydenko"))).toContain(DATE);
   });
 
-  it("rejects a second booking on the same slot", () => {
-    expect(createBooking(input).ok).toBe(true);
-    expect(createBooking(input)).toEqual({ ok: false, reason: "taken" });
+  it("rejects a second booking on the same slot", async () => {
+    expect((await createBooking(input)).ok).toBe(true);
+    expect(await createBooking(input)).toEqual({ ok: false, reason: "taken" });
   });
 
   it("blocks overlapping slots and slots that run past closing", () => {

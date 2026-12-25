@@ -1,5 +1,6 @@
 import { clinic } from "@/lib/clinic";
 import { timeToMinutes } from "@/lib/schedule";
+import { supabase } from "@/lib/supabase";
 
 export type Booking = {
   id: string;
@@ -18,10 +19,12 @@ export type Booking = {
 export type BookingInput = Omit<Booking, "id">;
 
 /**
- * The site is fully static (GitHub Pages), so bookings live in this browser's
- * localStorage instead of a database. Each specialist keeps their own schedule
- * under `bookings_<specialistId>`; WhatsApp carries the confirmed request to
- * the clinic.
+ * Bookings live in Supabase (`bookings` table) so every visitor sees the same
+ * schedule and one doctor can never be double-booked. Each specialist keeps
+ * their own rows under `specialist_id`.
+ *
+ * A static build without Supabase credentials falls back to this browser's
+ * localStorage under `bookings_<specialistId>`.
  */
 export function storageKey(specialistId: string): string {
   return `bookings_${specialistId}`;
@@ -87,15 +90,63 @@ function newId(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+type BookingRow = {
+  id: string;
+  specialist_id: string;
+  specialist_name: string;
+  date: string;
+  time: string;
+  duration: number;
+  service: string;
+  client_name: string;
+  client_phone: string;
+  day_of_week: string | null;
+  comment: string | null;
+};
+
+const COLUMNS =
+  "id, specialist_id, specialist_name, date, time, duration, service, client_name, client_phone, day_of_week, comment";
+
+function fromRow(row: BookingRow): Booking {
+  return {
+    id: row.id,
+    specialistId: row.specialist_id,
+    specialistName: row.specialist_name,
+    date: row.date,
+    time: row.time,
+    duration: row.duration,
+    service: row.service,
+    clientName: row.client_name,
+    clientPhone: row.client_phone,
+    dayOfWeek: row.day_of_week ?? "",
+    comment: row.comment ?? "",
+  };
+}
+
 /** All future bookings of one specialist. */
-export function getBookings(specialistId: string): Booking[] {
-  return releaseExpired(specialistId, readStored(specialistId));
+export async function getBookings(specialistId: string): Promise<Booking[]> {
+  if (!supabase) return releaseExpired(specialistId, readStored(specialistId));
+
+  const { data, error } = await supabase
+    .from("bookings")
+    .select(COLUMNS)
+    .eq("specialist_id", specialistId);
+
+  if (error) return [];
+
+  const rows = (data ?? []) as BookingRow[];
+  const expired = rows.filter((row) => isSlotInPast(row.date, row.time)).map((row) => row.id);
+  if (expired.length) {
+    // Opportunistic cleanup so past slots never stay occupied.
+    void supabase.from("bookings").delete().in("id", expired);
+  }
+  return rows.filter((row) => !isSlotInPast(row.date, row.time)).map(fromRow);
 }
 
 /** All future booked slots, keyed by "YYYY-MM-DD HH:MM". */
-export function getBookedSlots(specialistId: string): Map<string, Booking> {
+export async function getBookedSlots(specialistId: string): Promise<Map<string, Booking>> {
   const map = new Map<string, Booking>();
-  for (const b of getBookings(specialistId)) {
+  for (const b of await getBookings(specialistId)) {
     map.set(`${b.date} ${b.time}`, b);
   }
   return map;
@@ -133,13 +184,37 @@ export function slotIsBlocked(
   );
 }
 
-/** Confirms a booking; "taken" means the interval is already occupied. */
-export function createBooking(input: BookingInput): { ok: true } | { ok: false; reason: "taken" } {
-  const bookings = releaseExpired(input.specialistId, readStored(input.specialistId));
-  if (slotIsBlocked(input.date, input.time, input.duration, bookings)) {
+/**
+ * Confirms a booking; "taken" means the interval is already occupied. The
+ * unique index on (specialist_id, date, time) is the final guard when two
+ * visitors confirm the same slot at the same instant.
+ */
+export async function createBooking(
+  input: BookingInput,
+): Promise<{ ok: true } | { ok: false; reason: "taken" }> {
+  const existing = await getBookings(input.specialistId);
+  if (slotIsBlocked(input.date, input.time, input.duration, existing)) {
     return { ok: false, reason: "taken" };
   }
 
-  writeStored(input.specialistId, [...bookings, { ...input, id: newId() }]);
+  if (!supabase) {
+    writeStored(input.specialistId, [...readStored(input.specialistId), { ...input, id: newId() }]);
+    return { ok: true };
+  }
+
+  const { error } = await supabase.from("bookings").insert({
+    specialist_id: input.specialistId,
+    specialist_name: input.specialistName,
+    date: input.date,
+    time: input.time,
+    duration: input.duration,
+    service: input.service,
+    client_name: input.clientName,
+    client_phone: input.clientPhone,
+    day_of_week: input.dayOfWeek,
+    comment: input.comment,
+  });
+
+  if (error) return { ok: false, reason: "taken" };
   return { ok: true };
 }

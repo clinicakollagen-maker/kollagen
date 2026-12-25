@@ -86,6 +86,7 @@ export function BookingModal({
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
   const [slotTaken, setSlotTaken] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
@@ -110,9 +111,19 @@ export function BookingModal({
   const duration = procedureInfo?.duration ?? 30;
   const price = procedureInfo ? formatPrice(procedureInfo) : "";
 
-  // Keep the selected doctor's schedule in sync with localStorage.
+  // Keep the selected doctor's schedule in sync with the bookings table.
   useEffect(() => {
-    setBookings(specialist ? getBookings(specialist) : []);
+    let active = true;
+    if (!specialist) {
+      setBookings([]);
+      return;
+    }
+    void getBookings(specialist).then((next) => {
+      if (active) setBookings(next);
+    });
+    return () => {
+      active = false;
+    };
   }, [specialist]);
 
   const errors = { name: nameError(name), phone: phoneError(phone) };
@@ -165,10 +176,11 @@ export function BookingModal({
     }
   }
 
-  function onConfirm() {
+  async function onConfirm() {
     setTouched(true);
-    if (!chosen || !selectedDate || !selectedTime || errors.name || errors.phone) return;
-    const result = createBooking({
+    if (!chosen || !selectedDate || !selectedTime || errors.name || errors.phone || saving) return;
+    setSaving(true);
+    const result = await createBooking({
       specialistId: chosen.id,
       specialistName: chosen.name,
       date: selectedDate,
@@ -184,14 +196,15 @@ export function BookingModal({
       setSlotTaken(true);
       setSelectedTime(null);
       setStep("schedule");
-      setBookings(getBookings(chosen.id));
+      setBookings(await getBookings(chosen.id));
+      setSaving(false);
       return;
     }
-    // Still inside the click gesture, so the browser allows the new tab.
     if (bookingMessage) {
       window.open(whatsappUrl(bookingMessage), "_blank", "noopener,noreferrer");
     }
-    setBookings(getBookings(chosen.id));
+    setBookings(await getBookings(chosen.id));
+    setSaving(false);
     setDone(true);
   }
 
@@ -496,9 +509,12 @@ export function BookingModal({
                   variant="lumen"
                   size="lg"
                   className="flex-1"
-                  onClick={onConfirm}
+                  disabled={saving}
+                  onClick={() => {
+                    void onConfirm();
+                  }}
                 >
-                  Подтвердить запись
+                  {saving ? "Сохраняем…" : "Подтвердить запись"}
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-steel">
