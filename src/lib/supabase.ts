@@ -12,9 +12,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * When they are not set the app keeps working as a purely static site:
  * `src/lib/booking.ts` falls back to this browser's localStorage.
  */
-const url: string | undefined = import.meta.env.VITE_SUPABASE_URL;
+// Bracket access: `vite/client` types `import.meta.env` as an index signature.
+const url: string | undefined = import.meta.env["VITE_SUPABASE_URL"];
 const publicKey: string | undefined =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
+  import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? import.meta.env["VITE_SUPABASE_ANON_KEY"];
 
 export const supabase: SupabaseClient | null =
   url && publicKey ? createClient(url, publicKey, { auth: { persistSession: false } }) : null;

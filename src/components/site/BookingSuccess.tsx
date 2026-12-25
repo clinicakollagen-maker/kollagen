@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, MessageCircle, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/clipboard";
 import { clinic } from "@/lib/clinic";
 import { formatTimeRange } from "@/lib/schedule";
 
@@ -16,6 +17,8 @@ type Props = {
   whatsappHref: string;
   /** Plain-text booking summary, copied for the MAX handoff. */
   message: string;
+  /** True when the visitor already picked MAX on the confirmation step. */
+  initialCopied?: boolean;
   onDone: () => void;
 };
 
@@ -33,9 +36,10 @@ export function BookingSuccess({
   clientName,
   whatsappHref,
   message,
+  initialCopied = false,
   onDone,
 }: Props) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(initialCopied);
 
   useEffect(() => {
     if (!copied) return;
@@ -45,19 +49,7 @@ export function BookingSuccess({
 
   /** MAX has no prefill URL, so the summary is copied and the chat opens. */
   async function copySummary() {
-    try {
-      await navigator.clipboard.writeText(message);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = message;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      document.body.removeChild(area);
-    }
+    await copyText(message);
     setCopied(true);
   }
 

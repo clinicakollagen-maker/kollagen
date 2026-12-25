@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, Timer } from "lucide-react";
+import { ArrowUpRight, Check, MessageCircle, Send, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -19,6 +19,7 @@ import {
   specialists,
   serviceCategories,
 } from "@/lib/clinic";
+import { copyText } from "@/lib/clipboard";
 import { nameError, phoneError } from "@/lib/phone";
 import {
   formatFullDate,
@@ -87,6 +88,7 @@ export function BookingModal({
   const [done, setDone] = useState(false);
   const [slotTaken, setSlotTaken] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [sentVia, setSentVia] = useState<"whatsapp" | "max" | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
@@ -104,6 +106,7 @@ export function BookingModal({
     setTouched(false);
     setDone(false);
     setSlotTaken(false);
+    setSentVia(null);
   }, [open, procedure, initialPhone, specialistId]);
 
   const chosen = specialists.find((s) => s.id === specialist);
@@ -176,7 +179,11 @@ export function BookingModal({
     }
   }
 
-  async function onConfirm() {
+  /**
+   * The last step saves the request first, then opens the messenger the visitor
+   * picked, so the booking always reaches Supabase even if the chat never opens.
+   */
+  async function onConfirm(channel: "whatsapp" | "max") {
     setTouched(true);
     if (!chosen || !selectedDate || !selectedTime || errors.name || errors.phone || saving) return;
     setSaving(true);
@@ -201,8 +208,15 @@ export function BookingModal({
       return;
     }
     if (bookingMessage) {
-      window.open(whatsappUrl(bookingMessage), "_blank", "noopener,noreferrer");
+      if (channel === "whatsapp") {
+        window.open(whatsappUrl(bookingMessage), "_blank", "noopener,noreferrer");
+      } else {
+        // MAX has no pre-filled-message URL: copy the summary, then open the chat.
+        await copyText(bookingMessage);
+        window.open(clinic.maxLink, "_blank", "noopener,noreferrer");
+      }
     }
+    setSentVia(channel);
     setBookings(await getBookings(chosen.id));
     setSaving(false);
     setDone(true);
@@ -254,6 +268,7 @@ export function BookingModal({
               clientName={name.trim()}
               whatsappHref={bookingMessage ? whatsappUrl(bookingMessage) : clinic.whatsapp}
               message={bookingMessage ?? ""}
+              initialCopied={sentVia === "max"}
               onDone={() => onOpenChange(false)}
             />
           ) : step === "specialist" ? (
@@ -492,30 +507,45 @@ export function BookingModal({
 
               <p className="text-xs leading-relaxed text-steel">
                 Запись носит предварительный характер — администратор подтвердит выбранное время в
-                WhatsApp.
+                WhatsApp или MAX.
               </p>
 
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button
-                  variant="slot"
-                  size="lg"
-                  className="sm:w-auto"
-                  onClick={() => setStep("schedule")}
-                >
-                  Назад
-                </Button>
+              <div className="flex flex-col gap-2">
                 <Button
                   type="button"
                   variant="lumen"
                   size="lg"
-                  className="flex-1"
+                  className="w-full"
                   disabled={saving}
                   onClick={() => {
-                    void onConfirm();
+                    void onConfirm("whatsapp");
                   }}
                 >
-                  {saving ? "Сохраняем…" : "Подтвердить запись"}
+                  <MessageCircle />
+                  {saving ? "Сохраняем…" : "Отправить в WhatsApp"}
+                  <ArrowUpRight />
                 </Button>
+                <Button
+                  type="button"
+                  variant="slot"
+                  size="lg"
+                  className="w-full"
+                  disabled={saving}
+                  onClick={() => {
+                    void onConfirm("max");
+                  }}
+                >
+                  <Send />
+                  Отправить в MAX
+                  <ArrowUpRight />
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setStep("schedule")}
+                  className="self-center text-sm text-steel underline-offset-4 transition-colors hover:text-lumen hover:underline"
+                >
+                  Назад
+                </button>
               </div>
               <p className="text-xs leading-relaxed text-steel">
                 Нажимая кнопку, вы соглашаетесь с политикой обработки персональных данных.
