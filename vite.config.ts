@@ -9,7 +9,7 @@ import type { ConfigEnv } from "vite";
  */
 export default (env: ConfigEnv) => {
   const isBuild = env.command === "build";
-  const base = isBuild ? process.env["VITE_BASE_PATH"] || "./" : "/";
+    const base = isBuild ? "/kollagen/" : "/";
   const basepath = base === "./" ? "/" : base.replace(/\/+$/, "");
 
   return defineConfig({
