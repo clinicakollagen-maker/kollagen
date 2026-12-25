@@ -35,8 +35,9 @@ Bookings (per specialist) and every form submission are stored in Supabase:
 1. Create a project at [supabase.com](https://supabase.com) and run every file in
    `supabase/migrations/` (SQL editor, in filename order). They create the tables,
    the row-level-security policies and the `anon` grants.
-2. Copy the project URL and the public **anon** key into the build environment:
-   - locally, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`;
+2. Copy the project URL and the public **publishable** key into the build environment:
+   - locally, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env`
+     (`VITE_SUPABASE_ANON_KEY` is still accepted for older projects);
    - on GitHub, repository secrets with the same names (used by the Pages workflow).
 3. Without those two variables the site still builds and runs, keeping bookings in
    the visitor's browser instead of Supabase.

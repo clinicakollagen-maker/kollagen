@@ -32,9 +32,11 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Supabase project the site stores bookings and leads in. The anon key
-          # is a public value; row-level security protects the tables.
+          # Supabase project the site stores bookings and leads in. The
+          # publishable (anon) key is a public value; row-level security
+          # protects the tables.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           # Project page (username.github.io/repo-name): set the repository
           # variable VITE_BASE_PATH to /repo-name/. Leave it unset for a custom domain.
