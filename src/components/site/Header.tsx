@@ -47,7 +47,7 @@ export function Header() {
         <Link to="/" className="flex items-center">
           {/* White lockup on a transparent background, so it sits on the dark bar. */}
           <img
-            src="/images/logo-white.png"
+            src={`${import.meta.env.BASE_URL}images/logo-white.png`}
             alt={clinic.name}
             width={247}
             height={56}
