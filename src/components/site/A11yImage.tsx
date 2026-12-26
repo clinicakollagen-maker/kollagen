@@ -14,8 +14,8 @@ type Props = {
 };
 
 function resolveSrc(src: string): string {
-  if (src.startsWith("/") && !src.startsWith("//")) {
-    return `${import.meta.env.BASE_URL}${src.slice(1)}`;
+  if (src.startsWith("/") && !src.startsWith("//") && !src.startsWith("/kollagen/")) {
+    return `/kollagen${src}`;
   }
   return src;
 }
